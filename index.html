@@ -1,1 +1,1944 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HumanSpace Craft : HSC</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #FAF9F6;
+      --bg-surface: #FFFFFF;
+      --border-line: #E6E3DC;
+      --accent-terracotta: #C86D51;
+      --accent-terracotta-soft: #FDF3EF;
+      --accent-sage: #5B7B6A;
+      --accent-sage-soft: #F1F6F3;
+      --text-primary: #232220;
+      --text-secondary: #625F59;
+    }
 
+    body {
+      font-family: 'IBM Plex Sans Thai', 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #E6E3DC;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--accent-terracotta);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--accent-terracotta);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .drafting-grid {
+      background-size: 20px 20px;
+      background-image:
+        linear-gradient(to right, rgba(195, 190, 180, 0.34) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(195, 190, 180, 0.34) 1px, transparent 1px);
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      .print-grid {
+        display: block !important;
+      }
+      .print-card {
+        border: 1px solid #D1D5DB !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        margin-bottom: 1rem;
+      }
+      header {
+        position: static !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 1. TOP HEADER BAR -->
+  <header class="bg-white border-b border-[#E6E3DC] sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand & Role Description -->
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-[#C86D51] text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm tracking-wide">
+            HSC
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-[#232220] tracking-tight">
+              HumanSpace Craft : HSC
+            </h1>
+            <p id="lbl-subtitle" class="text-xs sm:text-sm text-[#625F59]">
+              เครื่องมือสกัดปัจจัยมนุษย์ 4 มิติ บริบทอาชีพ และกิจกรรมที่คาดหวัง สู่ข้อกำหนดและผังแนวความคิดทางสถาปัตยกรรม
+            </p>
+          </div>
+        </div>
+
+        <!-- Global Control Buttons -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button type="button" id="btn-lang" onclick="toggleLang()" class="px-3.5 py-2 rounded-xl border border-[#5B7B6A] bg-[#F1F6F3] hover:bg-[#E2EFE8] text-[#2F483B] text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+            </svg>
+            <span id="lbl-lang-btn">ไทย / EN</span>
+          </button>
+
+          <button type="button" id="btn-reset" onclick="resetApp()" class="px-3.5 py-2 rounded-xl border border-[#E6E3DC] bg-white hover:bg-[#FAF9F6] text-[#232220] text-xs sm:text-sm font-medium transition">
+            คืนค่าเริ่มต้น
+          </button>
+
+          <button type="button" id="btn-print" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-[#232220] hover:bg-[#3A3835] text-white text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span id="lbl-print-btn">พิมพ์ใบสรุปข้อกำหนดการออกแบบ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 Case Study Presets -->
+      <div class="mt-3 pt-3 border-t border-[#F0EDE6] flex flex-wrap items-center gap-2 no-print">
+        <span id="lbl-presets-title" class="text-xs font-semibold text-[#625F59] mr-1">
+          ชุดข้อมูลกรณีศึกษาตั้งต้น:
+        </span>
+        <button type="button" id="preset-youth" onclick="applyPreset('youth')" class="preset-btn px-3 py-1.5 rounded-lg border border-[#C86D51] bg-[#FDF3EF] text-xs font-semibold text-[#9E4B32] transition">
+          1. เยาวชนในศูนย์การเรียนรู้สมัยใหม่
+        </button>
+        <button type="button" id="preset-academic" onclick="applyPreset('academic')" class="preset-btn px-3 py-1.5 rounded-lg border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] text-xs text-[#232220] transition">
+          2. นักวิชาการและผู้สอน
+        </button>
+        <button type="button" id="preset-elderly" onclick="applyPreset('elderly')" class="preset-btn px-3 py-1.5 rounded-lg border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] text-xs text-[#232220] transition">
+          3. ผู้สูงอายุและครอบครัวในพื้นที่ชุมชน
+        </button>
+        <button type="button" id="preset-medical" onclick="applyPreset('medical')" class="preset-btn px-3 py-1.5 rounded-lg border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] text-xs text-[#232220] transition">
+          4. บุคลากรทางการแพทย์และผู้ป่วย
+        </button>
+        <button type="button" id="preset-retail" onclick="applyPreset('retail')" class="preset-btn px-3 py-1.5 rounded-lg border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] text-xs text-[#232220] transition">
+          5. ผู้ค้าปลีกและผู้มาเยือนพื้นที่พาณิชย์
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start print-grid">
+
+      <!-- 2. LEFT COLUMN: INPUT & CONTEXT PANEL -->
+      <div class="lg:col-span-5 space-y-5 no-print">
+
+        <!-- PART 1: Number of Users -->
+        <section class="bg-white rounded-2xl border border-[#E6E3DC] p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 id="lbl-sec-users" class="text-sm sm:text-base font-bold text-[#232220] flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#C86D51]"></span>
+              <span>ส่วนที่ 1: จำนวนผู้ใช้งาน</span>
+            </h2>
+            <span id="badge-user-density" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FDF3EF] text-[#9E4B32] border border-[#F3D5CA]">
+              กลุ่มย่อย (5 คน)
+            </span>
+          </div>
+
+          <!-- 6 Quick-Select Buttons -->
+          <div class="grid grid-cols-3 gap-2 mb-3">
+            <button type="button" id="uc-btn-1" onclick="setUserCount(1)" class="uc-btn py-2 px-2 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] text-xs font-medium text-[#232220] transition">
+              1 คน
+            </button>
+            <button type="button" id="uc-btn-2" onclick="setUserCount(2)" class="uc-btn py-2 px-2 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] text-xs font-medium text-[#232220] transition">
+              2 คน
+            </button>
+            <button type="button" id="uc-btn-5" onclick="setUserCount(5)" class="uc-btn py-2 px-2 rounded-xl border border-[#C86D51] bg-[#FDF3EF] text-xs font-semibold text-[#9E4B32] transition">
+              3–6 คน
+            </button>
+            <button type="button" id="uc-btn-12" onclick="setUserCount(12)" class="uc-btn py-2 px-2 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] text-xs font-medium text-[#232220] transition">
+              7–15 คน
+            </button>
+            <button type="button" id="uc-btn-24" onclick="setUserCount(24)" class="uc-btn py-2 px-2 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] text-xs font-medium text-[#232220] transition">
+              16–30 คน
+            </button>
+            <button type="button" id="uc-btn-40" onclick="setUserCount(40)" class="uc-btn py-2 px-2 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] text-xs font-medium text-[#232220] transition">
+              มากกว่า 30 คน
+            </button>
+          </div>
+
+          <!-- Stepper (- / Input / +) -->
+          <div class="flex items-center justify-between bg-[#FAF9F6] border border-[#E6E3DC] rounded-xl p-2.5">
+            <span id="lbl-exact-users" class="text-xs font-medium text-[#625F59]">ระบุจำนวนคน:</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="stepUserCount(-1)" aria-label="Decrease users" class="w-9 h-9 rounded-lg border border-[#D8D4CA] bg-white hover:bg-[#F3F1EC] text-base font-bold text-[#232220] flex items-center justify-center transition">
+                −
+              </button>
+              <input type="number" id="input-user-count" min="1" max="500" value="5" oninput="onUserInput(this.value)" class="w-20 h-9 text-center rounded-lg border border-[#D8D4CA] bg-white text-sm font-bold text-[#232220] focus:outline-none focus:border-[#C86D51]" />
+              <button type="button" onclick="stepUserCount(1)" aria-label="Increase users" class="w-9 h-9 rounded-lg border border-[#D8D4CA] bg-white hover:bg-[#F3F1EC] text-base font-bold text-[#232220] flex items-center justify-center transition">
+                +
+              </button>
+              <span id="lbl-unit-person" class="text-xs font-medium text-[#625F59] min-w-[2rem]">คน</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- PART 2: 18 Occupational & Building-User Groups -->
+        <section class="bg-white rounded-2xl border border-[#E6E3DC] p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 id="lbl-sec-occ" class="text-sm sm:text-base font-bold text-[#232220] flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#5B7B6A]"></span>
+              <span>ส่วนที่ 2: บริบทอาชีพและผู้ใช้อาคาร (18 กลุ่มหลัก)</span>
+            </h2>
+          </div>
+
+          <!-- Quick Search Input -->
+          <div class="relative mb-3">
+            <input type="text" id="input-occ-search" oninput="filterOccButtons(this.value)" placeholder="พิมพ์ค้นหาด่วน (เช่น โรงพยาบาล, ขนส่ง, พิพิธภัณฑ์, โรงฝึกงาน)..." class="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] pl-9 pr-3 py-2 text-xs text-[#232220] placeholder:text-[#8E8A82] focus:outline-none focus:border-[#C86D51] focus:bg-white" />
+            <svg class="w-4 h-4 text-[#8E8A82] absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+          </div>
+
+          <!-- 18 Direct Buttons List -->
+          <div id="occ-buttons-grid" class="grid grid-cols-1 gap-1.5 max-h-64 overflow-y-auto pr-1">
+            <button type="button" data-occ="1" onclick="selectOcc(1)" class="occ-btn text-left p-2.5 rounded-xl border border-[#C86D51] bg-[#FDF3EF] transition">
+              <div class="occ-title text-xs font-semibold text-[#9E4B32]">1. ผู้เรียน เยาวชน และนักศึกษา</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">อาคารการศึกษาและศูนย์การเรียนรู้</div>
+            </button>
+            <button type="button" data-occ="2" onclick="selectOcc(2)" class="occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition">
+              <div class="occ-title text-xs font-semibold text-[#232220]">2. นักวิชาการ อาจารย์ และนักวิจัย</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">อาคารอุดมศึกษาและสถาบันวิจัย</div>
+            </button>
+            <button type="button" data-occ="3" onclick="selectOcc(3)" class="occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition">
+              <div class="occ-title text-xs font-semibold text-[#232220]">3. สถาปนิก นักออกแบบ และผู้ทำงานสร้างสรรค์</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">สตูดิโอออกแบบและสำนักงานสร้างสรรค์</div>
+            </button>
+            <button type="button" data-occ="4" onclick="selectOcc(4)" class="occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition">
+              <div class="occ-title text-xs font-semibold text-[#232220]">4. แพทย์ พยาบาล และบุคลากรสาธารณสุข</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">โรงพยาบาลและสถานพยาบาล</div>
+            </button>
+            <button type="button" data-occ="5" onclick="selectOcc(5)" class="occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition">
+              <div class="occ-title text-xs font-semibold text-[#232220]">5. ผู้ป่วยและญาติผู้มาติดต่อสถานพยาบาล</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">อาคารผู้ป่วยนอกและศูนย์ฟื้นฟูสุขภาพ</div>
+            </button>
+            <button type="button" data-occ="6" onclick="selectOcc(6)" class="occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition">
+              <div class="occ-title text-xs font-semibold text-[#232220]">6. ผู้ประกอบการ ผู้บริหาร และนักวางแผน</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">อาคารสำนักงานและศูนย์บริหารจัดการ</div>
+            </button>
+            <button type="button" data-occ="7" onclick="selectOcc(7)" class="occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition">
+              <div class="occ-title text-xs font-semibold text-[#232220]">7. พนักงานปฏิบัติการ บริการ และงานธุรการ</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">อาคารสำนักงานและศูนย์บริการประชาชน</div>
+            </button>
+            <button type="button" data-occ="8" onclick="selectOcc(8)" class="occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition">
+              <div class="occ-title text-xs font-semibold text-[#232220]">8. ผู้ประกอบการค้าปลีกและผู้มาเยือนพื้นที่พาณิชย์</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">อาคารพาณิชยกรรมและย่านการค้า</div>
+            </button>
+            <button type="button" data-occ="9" onclick="selectOcc(9)" class="occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition">
+              <div class="occ-title text-xs font-semibold text-[#232220]">9. พนักงานบริการอาหาร ครัว และงานต้อนรับ</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">ภัตตาคาร โรงแรม และอาคารบริการต้อนรับ</div>
+            </button>
+            <button type="button" data-occ="10" onclick="selectOcc(10)" class="occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition">
+              <div class="occ-title text-xs font-semibold text-[#232220]">10. ช่างฝีมือ ช่างเทคนิค และวิศวกรในโรงฝึกงาน</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">โรงฝึกงานและอาคารปฏิบัติการทางช่าง</div>
+            </button>
+            <button type="button" data-occ="11" onclick="selectOcc(11)" class="occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition">
+              <div class="occ-title text-xs font-semibold text-[#232220]">11. พนักงานคลังสินค้า โลจิสติกส์ และขนถ่ายวัสดุ</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">คลังสินค้าและศูนย์กระจายสินค้า</div>
+            </button>
+            <button type="button" data-occ="12" onclick="selectOcc(12)" class="occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition">
+              <div class="occ-title text-xs font-semibold text-[#232220]">12. เกษตรกร นักสิ่งแวดล้อม และผู้ทำงานด้านนิเวศ</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">ศูนย์เรียนรู้เกษตรและอาคารอนุรักษ์นิเวศ</div>
+            </button>
+            <button type="button" data-occ="13" onclick="selectOcc(13)" class="occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition">
+              <div class="occ-title text-xs font-semibold text-[#232220]">13. ศิลปิน นักแสดง และนักดนตรี</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">โรงละคร หอศิลป์ และอาคารการแสดง</div>
+            </button>
+            <button type="button" data-occ="14" onclick="selectOcc(14)" class="occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition">
+              <div class="occ-title text-xs font-semibold text-[#232220]">14. ภัณฑารักษ์ ผู้เข้าชมพิพิธภัณฑ์ และห้องสมุด</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">พิพิธภัณฑ์ หอจดหมายเหตุ และห้องสมุด</div>
+            </button>
+            <button type="button" data-occ="15" onclick="selectOcc(15)" class="occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition">
+              <div class="occ-title text-xs font-semibold text-[#232220]">15. นักกีฬา ผู้ฝึกสอน และผู้ใช้สถานออกกำลังกาย</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">อาคารกีฬาและศูนย์นันทนาการ</div>
+            </button>
+            <button type="button" data-occ="16" onclick="selectOcc(16)" class="occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition">
+              <div class="occ-title text-xs font-semibold text-[#232220]">16. ผู้โดยสารและเจ้าหน้าที่ประจำสถานีขนส่ง</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">สถานีขนส่งและอาคารผู้โดยสาร</div>
+            </button>
+            <button type="button" data-occ="17" onclick="selectOcc(17)" class="occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition">
+              <div class="occ-title text-xs font-semibold text-[#232220]">17. เจ้าหน้าที่กู้ภัย งานรักษาความปลอดภัย และสถานประกอบพิธีกรรม</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">สถานีดับเพลิง ศูนย์ความปลอดภัย และศาสนสถาน</div>
+            </button>
+            <button type="button" data-occ="18" onclick="selectOcc(18)" class="occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition">
+              <div class="occ-title text-xs font-semibold text-[#232220]">18. ผู้สูงอายุ ผู้เกษียณอายุ และครอบครัวต่างวัย</div>
+              <div class="occ-sub text-[11px] text-[#625F59]">อาคารที่อยู่อาศัยและพื้นที่ชุมชนข้ามช่วงวัย</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- PART 3: 7 Expected Activities -->
+        <section class="bg-white rounded-2xl border border-[#E6E3DC] p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <h2 id="lbl-sec-act" class="text-sm sm:text-base font-bold text-[#232220] flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#C86D51]"></span>
+              <span>ส่วนที่ 3: กิจกรรมที่คาดหวัง (7 ประเภท)</span>
+            </h2>
+            <span id="badge-act-count" class="text-[11px] font-semibold text-[#5B7B6A] bg-[#F1F6F3] px-2.5 py-0.5 rounded-full">
+              เลือกแล้ว 4 รายการ
+            </span>
+          </div>
+          <p id="lbl-act-hint" class="text-xs text-[#625F59] mb-3">
+            เลือกได้หลายรายการพร้อมกันเพื่อกำหนดความสัมพันธ์ระหว่างพื้นที่
+          </p>
+
+          <div class="grid grid-cols-1 gap-2">
+            <button type="button" id="act-btn-0" onclick="toggleAct(0)" class="act-btn flex items-center justify-between p-2.5 rounded-xl border border-[#C86D51] bg-[#FDF3EF] text-left transition">
+              <span class="act-label text-xs font-medium text-[#232220]">1. การใช้สมาธิจดจ่อและทำงานเชิงลึก</span>
+              <span class="act-state text-[11px] font-semibold text-[#9E4B32]">เลือกแล้ว</span>
+            </button>
+            <button type="button" id="act-btn-1" onclick="toggleAct(1)" class="act-btn flex items-center justify-between p-2.5 rounded-xl border border-[#C86D51] bg-[#FDF3EF] text-left transition">
+              <span class="act-label text-xs font-medium text-[#232220]">2. การระดมสมองและทำงานร่วมกันเป็นกลุ่ม</span>
+              <span class="act-state text-[11px] font-semibold text-[#9E4B32]">เลือกแล้ว</span>
+            </button>
+            <button type="button" id="act-btn-2" onclick="toggleAct(2)" class="act-btn flex items-center justify-between p-2.5 rounded-xl border border-[#C86D51] bg-[#FDF3EF] text-left transition">
+              <span class="act-label text-xs font-medium text-[#232220]">3. การพบปะพูดคุยและปฏิสัมพันธ์ไม่เป็นทางการ</span>
+              <span class="act-state text-[11px] font-semibold text-[#9E4B32]">เลือกแล้ว</span>
+            </button>
+            <button type="button" id="act-btn-3" onclick="toggleAct(3)" class="act-btn flex items-center justify-between p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] text-left transition">
+              <span class="act-label text-xs font-medium text-[#625F59]">4. การนำเสนอ สาธิต และจัดแสดงผลงาน</span>
+              <span class="act-state text-[11px] text-[#8E8A82]">ไม่เลือก</span>
+            </button>
+            <button type="button" id="act-btn-4" onclick="toggleAct(4)" class="act-btn flex items-center justify-between p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] text-left transition">
+              <span class="act-label text-xs font-medium text-[#625F59]">5. การปฏิบัติงานเชิงช่าง ทดลอง และใช้อุปกรณ์</span>
+              <span class="act-state text-[11px] text-[#8E8A82]">ไม่เลือก</span>
+            </button>
+            <button type="button" id="act-btn-5" onclick="toggleAct(5)" class="act-btn flex items-center justify-between p-2.5 rounded-xl border border-[#C86D51] bg-[#FDF3EF] text-left transition">
+              <span class="act-label text-xs font-medium text-[#232220]">6. การพักผ่อน ฟื้นฟูพลังงาน และเปลี่ยนอิริยาบถ</span>
+              <span class="act-state text-[11px] font-semibold text-[#9E4B32]">เลือกแล้ว</span>
+            </button>
+            <button type="button" id="act-btn-6" onclick="toggleAct(6)" class="act-btn flex items-center justify-between p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] text-left transition">
+              <span class="act-label text-xs font-medium text-[#625F59]">7. การเตรียมตัว รอคอย และเปลี่ยนผ่านพื้นที่</span>
+              <span class="act-state text-[11px] text-[#8E8A82]">ไม่เลือก</span>
+            </button>
+          </div>
+
+          <!-- Acoustic & Movement Conflict Option -->
+          <div class="mt-4 pt-3 border-t border-[#F0EDE6]">
+            <label id="lbl-conflict" for="sel-conflict" class="block text-xs font-semibold text-[#232220] mb-1.5">
+              ระดับความขัดแย้งทางเสียงและความเคลื่อนไหวระหว่างกิจกรรม
+            </label>
+            <select id="sel-conflict" onchange="recalculate()" class="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3 py-2 text-xs text-[#232220] focus:outline-none focus:border-[#C86D51]">
+              <option value="low">ต่ำ — กิจกรรมกลมกลืนกัน สามารถเปิดพื้นที่เชื่อมต่อถึงกันได้</option>
+              <option value="medium" selected>ปานกลาง — ควรมีพื้นที่กันชนหรือฉากกั้นระดับสายตา</option>
+              <option value="high">สูง — ต้องแยกโซนชัดเจนและเพิ่มผนังกันเสียงรบกวน</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- PART 4: 4 Human Dimensions -->
+        <section class="bg-white rounded-2xl border border-[#E6E3DC] p-5 shadow-sm space-y-4">
+          <h2 id="lbl-sec-dim" class="text-sm sm:text-base font-bold text-[#232220] flex items-center gap-2 border-b border-[#F0EDE6] pb-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#5B7B6A]"></span>
+            <span>ส่วนที่ 4: ปัจจัยมนุษย์ 4 มิติ</span>
+          </h2>
+
+          <!-- Dimension 1: Interpersonal Distance (cm) -->
+          <div>
+            <div class="flex justify-between items-center text-xs mb-1">
+              <span id="lbl-dim-prox" class="font-semibold text-[#232220]">1. ระยะห่างระหว่างบุคคล (Proxemics)</span>
+              <span id="val-dim-prox" class="font-bold text-[#C86D51] bg-[#FDF3EF] px-2 py-0.5 rounded-md">135 ซม. (1.35 ม.)</span>
+            </div>
+            <input type="range" id="rng-proxemics" min="60" max="300" step="5" value="135" oninput="recalculate()" />
+            <div class="flex justify-between text-[11px] text-[#8E8A82] mt-1">
+              <span id="lbl-prox-min">60 ซม. (ใกล้ชิด)</span>
+              <span id="lbl-prox-max">300 ซม. (ระยะสาธารณะ)</span>
+            </div>
+          </div>
+
+          <!-- Dimension 2: Enclosure & Refuge (%) -->
+          <div class="pt-3 border-t border-[#F0EDE6]">
+            <div class="flex justify-between items-center text-xs mb-1">
+              <span id="lbl-dim-enclosure" class="font-semibold text-[#232220]">2. ระดับการปิดล้อมและมุมหลบพัก (Refuge vs. Prospect)</span>
+              <span id="val-dim-enclosure" class="font-bold text-[#5B7B6A] bg-[#F1F6F3] px-2 py-0.5 rounded-md">55%</span>
+            </div>
+            <input type="range" id="rng-enclosure" min="10" max="100" step="5" value="55" oninput="recalculate()" />
+            <div class="flex justify-between text-[11px] text-[#8E8A82] mt-1">
+              <span id="lbl-enc-min">10% (เปิดโล่งมองเห็นทั่วถึง)</span>
+              <span id="lbl-enc-max">100% (ผนังปิดล้อมเป็นส่วนตัวสูง)</span>
+            </div>
+          </div>
+
+          <!-- Dimension 3: Primary Circulation Width (cm) -->
+          <div class="pt-3 border-t border-[#F0EDE6]">
+            <div class="flex justify-between items-center text-xs mb-1">
+              <span id="lbl-dim-circ" class="font-semibold text-[#232220]">3. ความกว้างทางสัญจรหลัก (Anthropometric Circulation)</span>
+              <span id="val-dim-circ" class="font-bold text-[#C86D51] bg-[#FDF3EF] px-2 py-0.5 rounded-md">150 ซม. (1.50 ม.)</span>
+            </div>
+            <input type="range" id="rng-circulation" min="90" max="360" step="10" value="150" oninput="recalculate()" />
+            <div class="flex justify-between text-[11px] text-[#8E8A82] mt-1">
+              <span id="lbl-circ-min">90 ซม. (ทางเดินเดี่ยว)</span>
+              <span id="lbl-circ-max">360 ซม. (โถงสัญจรหลัก/วีลแชร์สวนกัน)</span>
+            </div>
+          </div>
+
+          <!-- Dimension 4: Support & Storage Space Demand (%) -->
+          <div class="pt-3 border-t border-[#F0EDE6]">
+            <div class="flex justify-between items-center text-xs mb-1">
+              <span id="lbl-dim-support" class="font-semibold text-[#232220]">4. ความต้องการพื้นที่สนับสนุนและจัดเก็บ</span>
+              <span id="val-dim-support" class="font-bold text-[#5B7B6A] bg-[#F1F6F3] px-2 py-0.5 rounded-md">25%</span>
+            </div>
+            <input type="range" id="rng-support" min="10" max="50" step="5" value="25" oninput="recalculate()" />
+            <div class="flex justify-between text-[11px] text-[#8E8A82] mt-1">
+              <span id="lbl-sup-min">10% (อุปกรณ์พกพา)</span>
+              <span id="lbl-sup-max">50% (คลังวัสดุ/เครื่องมือเฉพาะทาง)</span>
+            </div>
+          </div>
+
+          <!-- Seating Orientation Pattern (Osmond) -->
+          <div class="pt-3 border-t border-[#F0EDE6]">
+            <label id="lbl-seating-pattern" for="sel-seating" class="block text-xs font-semibold text-[#232220] mb-1.5">
+              รูปแบบการจัดที่นั่งและทิศทางปฏิสัมพันธ์
+            </label>
+            <select id="sel-seating" onchange="recalculate()" class="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3 py-2 text-xs text-[#232220] focus:outline-none focus:border-[#C86D51]">
+              <option value="sociopetal" selected>หันเข้าหากัน (Sociopetal — ส่งเสริมการสนทนาและระดมสมอง)</option>
+              <option value="unidirectional">หันหน้าทิศทางเดียว (Unidirectional — การบรรยาย สาธิต และรับชม)</option>
+              <option value="sociofugal">แยกมุมเป็นส่วนตัว (Sociofugal — ลดการสบตา เน้นสมาธิรายบุคคล)</option>
+            </select>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- 3. RIGHT COLUMN: ARCHITECTURAL SPATIAL SYNTHESIS & THEORY PANEL (NO RADAR CHART) -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- PART 1: Architectural Plan Notation Diagram (SVG) -->
+        <section class="bg-white rounded-2xl border border-[#E6E3DC] p-5 shadow-sm print-card">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <div>
+              <h2 id="lbl-diag-title" class="text-base sm:text-lg font-bold text-[#232220]">
+                ผังแนวความคิดเชิงพื้นที่แบบสัญลักษณ์ทางสถาปัตยกรรม
+              </h2>
+              <p id="lbl-diag-sub" class="text-xs text-[#625F59]">
+                รูปทรงมนุษย์มุมมองด้านบน กรวยการมองเห็น ผนังปิดล้อม เส้นทางสัญจร และเส้นบอกขนาดมาตรฐาน
+              </p>
+            </div>
+
+            <!-- Scale Toggle Buttons -->
+            <div class="inline-flex rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] p-1 self-start no-print">
+              <button type="button" id="btn-scale-cm" onclick="setScale('cm')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#9E4B32] shadow-sm transition">
+                มาตราส่วนระดับสัดส่วนมนุษย์ (ซม.)
+              </button>
+              <button type="button" id="btn-scale-m" onclick="setScale('m')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[#625F59] hover:text-[#232220] transition">
+                มาตราส่วนระดับผังโซน (ม.)
+              </button>
+            </div>
+          </div>
+
+          <!-- Architectural SVG Canvas -->
+          <div class="rounded-xl border border-[#E6E3DC] drafting-grid bg-[#FAF9F6]/70 overflow-hidden">
+            <svg id="hsc-svg" viewBox="0 0 760 445" class="w-full h-auto block" role="img" aria-label="Architectural Plan Conceptual Diagram">
+              <defs>
+                <!-- 45-degree Architectural Dimension Tick Mark -->
+                <marker id="arch-tick" viewBox="0 0 12 12" refX="6" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+                  <line x1="2" y1="10" x2="10" y2="2" stroke="#232220" stroke-width="1.6" stroke-linecap="square" />
+                </marker>
+                <!-- Circulation Flow Arrowhead -->
+                <marker id="flow-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 L 2.8 5 z" fill="#5B7B6A" />
+                </marker>
+                <!-- Sightline Arrowhead -->
+                <marker id="sight-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M 1 2 L 8 5 L 1 8 z" fill="#2B6CB0" />
+                </marker>
+                <!-- Buffer Zone Diagonal Hatching -->
+                <pattern id="buffer-hatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="#5B7B6A" stroke-width="1" stroke-opacity="0.24" />
+                </pattern>
+                <!-- Solid Wall Poche Hatching -->
+                <pattern id="wall-poche" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                  <rect width="6" height="6" fill="#232220" fill-opacity="0.14" />
+                  <line x1="0" y1="0" x2="0" y2="6" stroke="#232220" stroke-width="1.5" />
+                </pattern>
+                <!-- Vision Cone Gradient -->
+                <linearGradient id="vision-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#2B6CB0" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#2B6CB0" stop-opacity="0.02" />
+                </linearGradient>
+              </defs>
+
+              <!-- Outer Acoustic & Territorial Buffer Perimeter -->
+              <rect id="svg-buffer" x="32" y="22" width="696" height="334" rx="18" fill="url(#buffer-hatch)" stroke="#5B7B6A" stroke-width="1.3" stroke-dasharray="6 4" />
+              <text id="svg-txt-buffer" x="46" y="40" font-size="10.5" fill="#2F483B" font-weight="600">
+                พื้นที่กันชนและขอบเขตความปลอดภัย: 2.20 ม.
+              </text>
+
+              <!-- Primary Circulation Envelope -->
+              <rect id="svg-corridor" x="66" y="52" width="628" height="274" rx="14" fill="#FFFFFF" fill-opacity="0.88" stroke="#A6A198" stroke-width="1.1" stroke-dasharray="3 3" />
+              <text id="svg-txt-corridor" x="680" y="68" text-anchor="end" font-size="10.5" fill="#625F59">
+                ความกว้างทางสัญจรหลัก: 150 ซม. (1.50 ม.)
+              </text>
+
+              <!-- Core Activity Zone -->
+              <rect id="svg-core" x="104" y="82" width="370" height="208" rx="6" fill="#FDF3EF" fill-opacity="0.72" stroke="#C86D51" stroke-width="1.2" />
+              <text id="svg-txt-core" x="118" y="101" font-size="11.5" fill="#9E4B32" font-weight="700">
+                พื้นที่กิจกรรมหลัก (5 คน)
+              </text>
+              <text id="svg-txt-core-dim" x="118" y="117" font-size="10.5" fill="#7C3A26">
+                พื้นที่ใช้สอยรวมประมาณ 16.0 ตร.ม.
+              </text>
+
+              <!-- Support & Storage Zone -->
+              <rect id="svg-support" x="504" y="82" width="166" height="208" rx="6" fill="#F1F6F3" fill-opacity="0.92" stroke="#5B7B6A" stroke-width="1.6" />
+              <text id="svg-txt-support" x="516" y="101" font-size="11.5" fill="#2F483B" font-weight="700">
+                พื้นที่สนับสนุนและจัดเก็บ
+              </text>
+              <text id="svg-txt-support-dim" x="516" y="117" font-size="10.5" fill="#3D5E4D">
+                สัดส่วนพื้นที่รอง 25%
+              </text>
+              <g id="svg-support-furniture" opacity="0.88"></g>
+
+              <!-- Layer: Enclosure Walls & Screens (Ching / Appleton) -->
+              <g id="svg-enclosure-layer"></g>
+
+              <!-- Layer: Main Entry Door Swing & Circulation Flow (Alexander / Gehl) -->
+              <g id="svg-circulation-layer"></g>
+
+              <!-- Layer: Individual Proxemic Bubbles, Vision Cones & Top-View Anthropometric Figures (Hall / Neufert / Panero / Osmond) -->
+              <g id="svg-people-layer"></g>
+
+              <!-- Layer: Architectural 45° Tick-Mark Dimension Chains -->
+              <g id="svg-dimensions-layer"></g>
+
+              <!-- Layer: Crowding / Bubble Overlap Warning Badge -->
+              <g id="svg-crowding-layer"></g>
+
+              <!-- Graphic Scale Bar -->
+              <g transform="translate(32, 370)">
+                <rect x="0" y="0" width="210" height="7" fill="#FFFFFF" stroke="#232220" stroke-width="1.2" />
+                <rect x="0" y="0" width="52.5" height="7" fill="#232220" />
+                <rect x="105" y="0" width="52.5" height="7" fill="#232220" />
+                <text id="tick-0" x="0" y="19" font-size="10" fill="#232220" font-weight="600">0</text>
+                <text id="tick-1" x="52.5" y="19" text-anchor="middle" font-size="10" fill="#232220">50</text>
+                <text id="tick-2" x="105" y="19" text-anchor="middle" font-size="10" fill="#232220">100</text>
+                <text id="tick-3" x="210" y="19" text-anchor="middle" font-size="10" fill="#232220" font-weight="600">200 ซม.</text>
+              </g>
+
+              <!-- 5 Architectural Graphic Notation Legend Items -->
+              <g transform="translate(32, 408)" font-size="10" fill="#4A4742">
+                <!-- 1. Individual Proxemic Bubble -->
+                <g transform="translate(0, 0)">
+                  <circle cx="10" cy="10" r="8" fill="#2B6CB0" fill-opacity="0.08" stroke="#2B6CB0" stroke-width="1.1" stroke-dasharray="2.5 1.5" />
+                  <circle cx="10" cy="10" r="2.2" fill="#C86D51" />
+                  <text id="leg-sym-1" x="23" y="13">วงอาณาเขตส่วนบุคคล</text>
+                </g>
+
+                <!-- 2. Top-view Person & Gaze -->
+                <g transform="translate(154, 0)">
+                  <path d="M 3 13 C 3 7, 17 7, 17 13" fill="none" stroke="#C86D51" stroke-width="2.4" stroke-linecap="round" />
+                  <circle cx="10" cy="10" r="3.2" fill="#C86D51" />
+                  <polygon points="8.5,6.8 11.5,6.8 10,4" fill="#232220" />
+                  <text id="leg-sym-2" x="23" y="13">บุคคลและทิศสายตา</text>
+                </g>
+
+                <!-- 3. Vision Cone -->
+                <g transform="translate(284, 0)">
+                  <polygon points="2,10 18,3 18,17" fill="#2B6CB0" fill-opacity="0.22" stroke="#2B6CB0" stroke-width="0.9" stroke-dasharray="2 1" />
+                  <text id="leg-sym-3" x="23" y="13">กรวยการมองเห็น</text>
+                </g>
+
+                <!-- 4. Enclosure Wall / Screen -->
+                <g transform="translate(404, 0)">
+                  <rect x="2" y="6" width="16" height="6" fill="url(#wall-poche)" stroke="#232220" stroke-width="1.2" />
+                  <text id="leg-sym-4" x="23" y="13">ผนังปิดล้อม / ฉากกั้น</text>
+                </g>
+
+                <!-- 5. Circulation & Door Swing -->
+                <g transform="translate(534, 0)">
+                  <line x1="2" y1="10" x2="18" y2="10" stroke="#5B7B6A" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#flow-arrow)" />
+                  <text id="leg-sym-5" x="23" y="13">สัญจรและวงสวิงประตู</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <!-- 4 Spatial Summary KPIs -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+            <div class="bg-[#FAF9F6] rounded-xl p-3 border border-[#E6E3DC]">
+              <span id="kpi-1-lbl" class="block text-[11px] text-[#625F59]">พื้นที่ใช้สอยรวมโดยประมาณ</span>
+              <span id="kpi-1-val" class="text-sm sm:text-base font-bold text-[#9E4B32]">16.0 ตร.ม.</span>
+            </div>
+            <div class="bg-[#FAF9F6] rounded-xl p-3 border border-[#E6E3DC]">
+              <span id="kpi-2-lbl" class="block text-[11px] text-[#625F59]">อัตราส่วนพื้นที่ต่อคน</span>
+              <span id="kpi-2-val" class="text-sm sm:text-base font-bold text-[#232220]">3.20 ตร.ม./คน</span>
+            </div>
+            <div class="bg-[#FAF9F6] rounded-xl p-3 border border-[#E6E3DC]">
+              <span id="kpi-3-lbl" class="block text-[11px] text-[#625F59]">ความกว้างทางสัญจรหลัก</span>
+              <span id="kpi-3-val" class="text-sm sm:text-base font-bold text-[#2F483B]">150 ซม. (1.50 ม.)</span>
+            </div>
+            <div class="bg-[#FAF9F6] rounded-xl p-3 border border-[#E6E3DC]">
+              <span id="kpi-4-lbl" class="block text-[11px] text-[#625F59]">ชุดเครื่องเรือนที่แนะนำ</span>
+              <span id="kpi-4-val" class="text-sm sm:text-base font-bold text-[#232220]">1 ชุด (5 ที่นั่ง)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- PART 2: 4-Category Architectural Design Specifications Table -->
+        <section class="bg-white rounded-2xl border border-[#E6E3DC] p-5 shadow-sm space-y-5 print-card">
+          <div class="border-b border-[#F0EDE6] pb-3">
+            <h2 id="lbl-spec-title" class="text-base sm:text-lg font-bold text-[#232220]">
+              ตารางสรุปข้อกำหนดการออกแบบสถาปัตยกรรม 4 หมวด
+            </h2>
+            <p id="lbl-spec-sub" class="text-xs text-[#625F59] mt-0.5">
+              สังเคราะห์จากจำนวนผู้ใช้งาน ประเภทอาคาร กิจกรรมที่คาดหวัง และปัจจัยมนุษย์ 4 มิติ
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Category 1 -->
+            <div class="rounded-xl border border-[#E6E3DC] bg-[#FAF9F6]/70 p-4">
+              <h3 id="lbl-cat-1" class="text-xs sm:text-sm font-bold text-[#9E4B32] mb-2 flex items-center gap-1.5">
+                <span class="w-1.5 h-4 bg-[#C86D51] rounded-full"></span>
+                <span>1. การวางผังและสัดส่วนพื้นที่ใช้สอย (ตร.ม. และอัตราส่วนต่อคน)</span>
+              </h3>
+              <ul id="list-spec-1" class="text-xs text-[#232220] space-y-1.5 leading-relaxed list-disc list-inside"></ul>
+            </div>
+
+            <!-- Category 2 -->
+            <div class="rounded-xl border border-[#E6E3DC] bg-[#FAF9F6]/70 p-4">
+              <h3 id="lbl-cat-2" class="text-xs sm:text-sm font-bold text-[#2F483B] mb-2 flex items-center gap-1.5">
+                <span class="w-1.5 h-4 bg-[#5B7B6A] rounded-full"></span>
+                <span>2. ระยะสัดส่วนมนุษย์และเครื่องเรือน</span>
+              </h3>
+              <ul id="list-spec-2" class="text-xs text-[#232220] space-y-1.5 leading-relaxed list-disc list-inside"></ul>
+            </div>
+
+            <!-- Category 3 -->
+            <div class="rounded-xl border border-[#E6E3DC] bg-[#FAF9F6]/70 p-4">
+              <h3 id="lbl-cat-3" class="text-xs sm:text-sm font-bold text-[#232220] mb-2 flex items-center gap-1.5">
+                <span class="w-1.5 h-4 bg-[#232220] rounded-full"></span>
+                <span>3. สภาพแวดล้อมน่าสบาย แสง เสียง และวัสดุ</span>
+              </h3>
+              <ul id="list-spec-3" class="text-xs text-[#232220] space-y-1.5 leading-relaxed list-disc list-inside"></ul>
+            </div>
+
+            <!-- Category 4 -->
+            <div class="rounded-xl border border-[#E6E3DC] bg-[#FAF9F6]/70 p-4">
+              <h3 id="lbl-cat-4" class="text-xs sm:text-sm font-bold text-[#8C422B] mb-2 flex items-center gap-1.5">
+                <span class="w-1.5 h-4 bg-[#A3543B] rounded-full"></span>
+                <span>4. ข้อกำหนดเฉพาะทางตามประเภทอาคาร</span>
+              </h3>
+              <ul id="list-spec-4" class="text-xs text-[#232220] space-y-1.5 leading-relaxed list-disc list-inside"></ul>
+            </div>
+          </div>
+
+          <!-- PART 3: Complete International Textbooks & Theories Reference List -->
+          <div class="pt-4 border-t border-[#F0EDE6]">
+            <h3 id="lbl-theory-title" class="text-xs sm:text-sm font-bold text-[#232220] mb-2.5">
+              รายการตำราและทฤษฎีสากลอ้างอิง (14 ผลงานหลัก)
+            </h3>
+            <div id="theory-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- Academic Disclaimer -->
+          <div class="bg-[#FDF3EF]/80 border border-[#F3D5CA] rounded-xl p-3 text-[11px] text-[#625F59] leading-relaxed">
+            <strong id="lbl-disc-title" class="text-[#232220]">หมายเหตุทางวิชาการ:</strong>
+            <span id="lbl-disc-body">
+              ตัวเลขระยะหน่วยเซนติเมตร (ซม.) เมตร (ม.) และพื้นที่ใช้สอยหน่วยตารางเมตร (ตร.ม.) เป็นค่าอ้างอิงเชิงแนวคิดเบื้องต้นที่ประมวลผลจากตำราและทฤษฎีทางสถาปัตยกรรมและจิตวิทยาสิ่งแวดล้อม เพื่อใช้ตั้งสมมติฐานในการวางผังเบื้องต้น ผู้ใช้งานควรตรวจสอบร่วมกับกฎหมายควบคุมอาคาร มาตรฐานความปลอดภัย และบริบทพื้นที่จริงเสมอ
+            </span>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- DEVELOPER CREDIT FOOTER -->
+  <footer class="bg-white border-t border-[#E6E3DC] mt-8 py-5 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#625F59]">
+      <div class="font-bold text-[#232220]">
+        HumanSpace Craft : HSC
+      </div>
+      <div id="lbl-footer-credit" class="text-center sm:text-right">
+        พัฒนาโดย อาจารย์ณัชชา โลหะพิริยกุล สาขาวิชาสถาปัตยกรรม มหาวิทยาลัยเทคโนโลยีราชมงคลสุวรรณภูมิ
+      </div>
+    </div>
+  </footer>
+
+  <!-- COMPLETE, VERIFIED VANILLA JAVASCRIPT -->
+  <script>
+    const state = {
+      lang: 'th',
+      scale: 'cm',
+      userCount: 5,
+      occId: 1,
+      activities: [true, true, true, false, false, true, false]
+    };
+
+    // 18 Occupational & Building-User Groups matching exact specification
+    const OCC_DATA = {
+      1: {
+        thTitle: '1. ผู้เรียน เยาวชน และนักศึกษา',
+        enTitle: '1. Learners, Youth & University Students',
+        thTypo: 'อาคารการศึกษาและศูนย์การเรียนรู้',
+        enTypo: 'Educational Buildings & Learning Centers',
+        baseArea: 3.2,
+        thSpec: 'จัดเตรียมผนังเขียนแสดงความคิด จุดเชื่อมต่อไฟฟ้ากระจายทั่วถึง และเครื่องเรือนเคลื่อนย้ายปรับกลุ่มได้รวดเร็ว',
+        enSpec: 'Provide writable surfaces, distributed power outlets, and lightweight mobile furniture for rapid regrouping.'
+      },
+      2: {
+        thTitle: '2. นักวิชาการ อาจารย์ และนักวิจัย',
+        enTitle: '2. Scholars, Lecturers & Researchers',
+        thTypo: 'อาคารอุดมศึกษาและสถาบันวิจัย',
+        enTypo: 'Higher Education & Research Institutions',
+        baseArea: 4.5,
+        thSpec: 'แยกพื้นที่อ่านและวิเคราะห์เชิงลึกที่ปลอดเสียงรบกวนออกจากโถงทางเดินและมุมให้คำปรึกษา',
+        enSpec: 'Separate quiet analytical study carrels from corridors and student consultation zones.'
+      },
+      3: {
+        thTitle: '3. สถาปนิก นักออกแบบ และผู้ทำงานสร้างสรรค์',
+        enTitle: '3. Architects, Designers & Creative Practitioners',
+        thTypo: 'สตูดิโอออกแบบและสำนักงานสร้างสรรค์',
+        enTypo: 'Design Studios & Creative Offices',
+        baseArea: 4.8,
+        thSpec: 'ใช้โต๊ะทำงานหน้ากว้าง 90–120 ซม. สำหรับแบบร่างและหุ่นจำลอง พร้อมผนังติดผลงานวิจารณ์แบบและไฟค่าความถูกต้องสีสูง',
+        enSpec: 'Provide 90–120 cm deep worktables for drawings/models, pin-up critique walls, and high-CRI lighting.'
+      },
+      4: {
+        thTitle: '4. แพทย์ พยาบาล และบุคลากรสาธารณสุข',
+        enTitle: '4. Physicians, Nurses & Healthcare Personnel',
+        thTypo: 'โรงพยาบาลและสถานพยาบาล',
+        enTypo: 'Hospitals & Clinical Facilities',
+        baseArea: 4.2,
+        thSpec: 'แยกเส้นทางสัญจรบุคลากรและเวชภัณฑ์ออกจากผู้ป่วยนอก พร้อมจัดห้องพักฟื้นจากความตึงเครียดใกล้จุดปฏิบัติงาน',
+        enSpec: 'Segregate clinical/supply corridors from outpatient flows and provide staff respite areas near care units.'
+      },
+      5: {
+        thTitle: '5. ผู้ป่วยและญาติผู้มาติดต่อสถานพยาบาล',
+        enTitle: '5. Patients & Healthcare Visitors',
+        thTypo: 'อาคารผู้ป่วยนอกและศูนย์ฟื้นฟูสุขภาพ',
+        enTypo: 'Outpatient Clinics & Rehabilitation Centers',
+        baseArea: 3.8,
+        thSpec: 'จัดที่นั่งพักคอยแบบมีที่วางแขนช่วยพยุงตัว ระยะซักประวัติปลอดเสียงแทรก และมองเห็นพื้นที่สีเขียวธรรมชาติ',
+        enSpec: 'Specify supportive seating with armrests, acoustically shielded intake bays, and views of healing gardens.'
+      },
+      6: {
+        thTitle: '6. ผู้ประกอบการ ผู้บริหาร และนักวางแผน',
+        enTitle: '6. Entrepreneurs, Executives & Planners',
+        thTypo: 'อาคารสำนักงานและศูนย์บริหารจัดการ',
+        enTypo: 'Office Buildings & Executive Centers',
+        baseArea: 5.0,
+        thSpec: 'ใช้ผนังกันเสียงระดับสูงสำหรับห้องประชุมเจรจา พร้อมพื้นที่ส่วนหน้าคัดกรองผู้มาติดต่ออย่างเป็นสัดส่วน',
+        enSpec: 'Specify high sound-isolation partitions for boardrooms with graded reception thresholds.'
+      },
+      7: {
+        thTitle: '7. พนักงานปฏิบัติการ บริการ และงานธุรการ',
+        enTitle: '7. Operations, Service & Administrative Staff',
+        thTypo: 'อาคารสำนักงานและศูนย์บริการประชาชน',
+        enTypo: 'General Offices & Public Service Centers',
+        baseArea: 3.6,
+        thSpec: 'ออกแบบเคาน์เตอร์บริการสองระดับความสูง (75 ซม. และ 105 ซม.) รองรับทั้งผู้ยืนติดต่อและผู้ใช้วีลแชร์',
+        enSpec: 'Provide dual-height service counters (75 cm and 105 cm) for both standing visitors and wheelchair users.'
+      },
+      8: {
+        thTitle: '8. ผู้ประกอบการค้าปลีกและผู้มาเยือนพื้นที่พาณิชย์',
+        enTitle: '8. Retailers & Commercial Visitors',
+        thTypo: 'อาคารพาณิชยกรรมและย่านการค้า',
+        enTypo: 'Commercial Centers & Retail Arcades',
+        baseArea: 3.0,
+        thSpec: 'ออกแบบโถงสัญจรหลักกว้างไม่น้อยกว่า 240–300 ซม. แยกทางขนถ่ายสินค้าหลังร้าน และจัดจุดหมายตาช่วยนำทาง',
+        enSpec: 'Provide 240–300 cm primary shopping aisles, separate back-of-house loading, and clear visual landmarks.'
+      },
+      9: {
+        thTitle: '9. พนักงานบริการอาหาร ครัว และงานต้อนรับ',
+        enTitle: '9. Food Service, Kitchen & Hospitality Staff',
+        thTypo: 'ภัตตาคาร โรงแรม และอาคารบริการต้อนรับ',
+        enTypo: 'Restaurants, Hotels & Hospitality Venues',
+        baseArea: 4.0,
+        thSpec: 'แยกเส้นทางลำเลียงอาหารสะอาดออกจากทางเก็บภาชนะใช้แล้ว ควบคุมการระบายอากาศและกลิ่นควัน พร้อมพื้นกันลื่น',
+        enSpec: 'Separate clean food service paths from dish-return routes with dedicated exhaust hoods and slip-resistant floors.'
+      },
+      10: {
+        thTitle: '10. ช่างฝีมือ ช่างเทคนิค และวิศวกรในโรงฝึกงาน',
+        enTitle: '10. Craftsmen, Technicians & Workshop Engineers',
+        thTypo: 'โรงฝึกงานและอาคารปฏิบัติการทางช่าง',
+        enTypo: 'Workshops & Engineering Laboratories',
+        baseArea: 5.5,
+        thSpec: 'จัดเตรียมพื้นรับน้ำหนักสูงกันลื่น ระบบดูดควันและฝุ่นเฉพาะจุด และความสูงฝ้าเพดานโปร่งไม่น้อยกว่า 3.60 ม.',
+        enSpec: 'Provide high-load slip-resistant floors, local dust/fume extraction, and minimum 3.60 m ceiling clearance.'
+      },
+      11: {
+        thTitle: '11. พนักงานคลังสินค้า โลจิสติกส์ และขนถ่ายวัสดุ',
+        enTitle: '11. Warehouse, Logistics & Material Handling Staff',
+        thTypo: 'คลังสินค้าและศูนย์กระจายสินค้า',
+        enTypo: 'Warehouses & Distribution Facilities',
+        baseArea: 6.0,
+        thSpec: 'แยกทางเดินเท้าออกจากช่องทางรถขนถ่ายด้วยแผงกั้นนิรภัย ควบคุมความสูงชั้นหยิบมือให้อยู่ในช่วง 60–150 ซม.',
+        enSpec: 'Segregate pedestrian walkways from vehicle lanes with safety barriers and keep picking heights within 60–150 cm.'
+      },
+      12: {
+        thTitle: '12. เกษตรกร นักสิ่งแวดล้อม และผู้ทำงานด้านนิเวศ',
+        enTitle: '12. Farmers, Environmentalists & Ecological Workers',
+        thTypo: 'ศูนย์เรียนรู้เกษตรและอาคารอนุรักษ์นิเวศ',
+        enTypo: 'Agricultural Learning & Conservation Centers',
+        baseArea: 4.6,
+        thSpec: 'ออกแบบชานกึ่งเปิดโล่งเชื่อมพื้นที่กลางแจ้งกับห้องคัดแยกผลผลิต พร้อมจุดล้างอุปกรณ์และระบบระบายน้ำที่พื้น',
+        enSpec: 'Design covered semi-outdoor verandas linking fields to indoor sorting labs with wash-down stations and floor drains.'
+      },
+      13: {
+        thTitle: '13. ศิลปิน นักแสดง และนักดนตรี',
+        enTitle: '13. Artists, Performers & Musicians',
+        thTypo: 'โรงละคร หอศิลป์ และอาคารการแสดง',
+        enTypo: 'Theaters, Art Galleries & Performance Venues',
+        baseArea: 5.5,
+        thSpec: 'ออกแบบผนังกันเสียงสองชั้น ฝ้าเพดานสูงโปร่ง พื้นยืดหยุ่นรองรับการเคลื่อนไหว และพื้นที่เตรียมตัวหลังเวที',
+        enSpec: 'Incorporate double-wall acoustic isolation, high clear ceilings, sprung floors, and backstage green rooms.'
+      },
+      14: {
+        thTitle: '14. ภัณฑารักษ์ ผู้เข้าชมพิพิธภัณฑ์ และห้องสมุด',
+        enTitle: '14. Curators, Museum & Library Visitors',
+        thTypo: 'พิพิธภัณฑ์ หอจดหมายเหตุ และห้องสมุด',
+        enTypo: 'Museums, Archives & Public Libraries',
+        baseArea: 4.4,
+        thSpec: 'ออกแบบเส้นทางเดินชมต่อเนื่องไร้ทางตัน ควบคุมแสงธรรมชาติไม่ให้ทำลายวัตถุจัดแสดง และแยกห้องอนุรักษ์คลังเก็บ',
+        enSpec: 'Design continuous loop exhibition paths, UV-filtered lighting for artifacts, and climate-controlled archive vaults.'
+      },
+      15: {
+        thTitle: '15. นักกีฬา ผู้ฝึกสอน และผู้ใช้สถานออกกำลังกาย',
+        enTitle: '15. Athletes, Coaches & Fitness Users',
+        thTypo: 'อาคารกีฬาและศูนย์นันทนาการ',
+        enTypo: 'Sports Arenas & Recreation Centers',
+        baseArea: 5.2,
+        thSpec: 'เว้นระยะปลอดภัยรอบพื้นที่เล่นกีฬาไม่น้อยกว่า 2.00–3.00 ม. ใช้พื้นดูดซับแรงกระแทก และแยกทางเดินเท้าเปียก-เท้าแห้ง',
+        enSpec: 'Maintain 2.00–3.00 m safety run-off zones, shock-absorbing floors, and strict wet/dry locker circulation.'
+      },
+      16: {
+        thTitle: '16. ผู้โดยสารและเจ้าหน้าที่ประจำสถานีขนส่ง',
+        enTitle: '16. Passengers & Transit Station Personnel',
+        thTypo: 'สถานีขนส่งและอาคารผู้โดยสาร',
+        enTypo: 'Transit Terminals & Passenger Hubs',
+        baseArea: 2.5,
+        thSpec: 'ออกแบบโถงสัญจรไร้เสากีดขวาง ระยะห่างแถวที่นั่งพักคอยเผื่อพื้นที่วางสัมภาระ 60–80 ซม. และป้ายนำทางระยะไกล',
+        enSpec: 'Design column-free concourses, 60–80 cm luggage clearances at waiting rows, and long-range visual signage.'
+      },
+      17: {
+        thTitle: '17. เจ้าหน้าที่กู้ภัย งานรักษาความปลอดภัย และสถานประกอบพิธีกรรม',
+        enTitle: '17. Rescue, Civil Safety & Ceremonial Space Users',
+        thTypo: 'สถานีดับเพลิง ศูนย์ความปลอดภัย และศาสนสถาน',
+        enTypo: 'Fire Stations, Safety Centers & Sacred Spaces',
+        baseArea: 4.2,
+        thSpec: 'จัดลำดับพื้นที่เปลี่ยนผ่านที่ชัดเจน ทั้งเส้นทางปฏิบัติการฉุกเฉินแนวตรงและการชะลอจังหวะก้าวเดินก่อนเข้าสู่โถงพิธีกรรม',
+        enSpec: 'Establish clear spatial thresholds—from direct emergency turnout lanes to contemplative ceremonial transitions.'
+      },
+      18: {
+        thTitle: '18. ผู้สูงอายุ ผู้เกษียณอายุ และครอบครัวต่างวัย',
+        enTitle: '18. Older Adults, Retirees & Multigenerational Families',
+        thTypo: 'อาคารที่อยู่อาศัยและพื้นที่ชุมชนข้ามช่วงวัย',
+        enTypo: 'Residential Dwellings & Multigenerational Hubs',
+        baseArea: 4.0,
+        thSpec: 'จัดวางพื้นที่ส่วนกลางให้มองเห็นลานเล่นเด็กได้ชัดเจน ขณะที่พื้นที่ผู้สูงอายุอยู่ชั้นล่างพื้นเรียบปลอดต่างระดับและมีราวจับ',
+        enSpec: 'Position central living zones with clear sightlines to child play areas while keeping senior suites flush with handrails.'
+      }
+    };
+
+    const ACT_LABELS = [
+      { th: '1. การใช้สมาธิจดจ่อและทำงานเชิงลึก', en: '1. Deep Focus & Cognitive Work' },
+      { th: '2. การระดมสมองและทำงานร่วมกันเป็นกลุ่ม', en: '2. Brainstorming & Group Collaboration' },
+      { th: '3. การพบปะพูดคุยและปฏิสัมพันธ์ไม่เป็นทางการ', en: '3. Informal Social Interaction' },
+      { th: '4. การนำเสนอ สาธิต และจัดแสดงผลงาน', en: '4. Presentation & Exhibition' },
+      { th: '5. การปฏิบัติงานเชิงช่าง ทดลอง และใช้อุปกรณ์', en: '5. Hands-on Workshop & Equipment Use' },
+      { th: '6. การพักผ่อน ฟื้นฟูพลังงาน และเปลี่ยนอิริยาบถ', en: '6. Restoration & Decompression' },
+      { th: '7. การเตรียมตัว รอคอย และเปลี่ยนผ่านพื้นที่', en: '7. Preparation, Waiting & Transition' }
+    ];
+
+    const TEXT_DICT = {
+      th: {
+        subtitle: 'เครื่องมือสกัดปัจจัยมนุษย์ 4 มิติ บริบทอาชีพ และกิจกรรมที่คาดหวัง สู่ข้อกำหนดและผังแนวความคิดทางสถาปัตยกรรม',
+        langBtn: 'ไทย / EN',
+        resetBtn: 'คืนค่าเริ่มต้น',
+        printBtn: 'พิมพ์ใบสรุปข้อกำหนดการออกแบบ',
+        presetsTitle: 'ชุดข้อมูลกรณีศึกษาตั้งต้น:',
+        presets: {
+          youth: '1. เยาวชนในศูนย์การเรียนรู้สมัยใหม่',
+          academic: '2. นักวิชาการและผู้สอน',
+          elderly: '3. ผู้สูงอายุและครอบครัวในพื้นที่ชุมชน',
+          medical: '4. บุคลากรทางการแพทย์และผู้ป่วย',
+          retail: '5. ผู้ค้าปลีกและผู้มาเยือนพื้นที่พาณิชย์'
+        },
+        secUsers: 'ส่วนที่ 1: จำนวนผู้ใช้งาน',
+        ucBtns: ['1 คน', '2 คน', '3–6 คน', '7–15 คน', '16–30 คน', 'มากกว่า 30 คน'],
+        exactUsers: 'ระบุจำนวนคน:',
+        unitPerson: 'คน',
+        secOcc: 'ส่วนที่ 2: บริบทอาชีพและผู้ใช้อาคาร (18 กลุ่มหลัก)',
+        occPlaceholder: 'พิมพ์ค้นหาด่วน (เช่น โรงพยาบาล, ขนส่ง, พิพิธภัณฑ์, โรงฝึกงาน)...',
+        secAct: 'ส่วนที่ 3: กิจกรรมที่คาดหวัง (7 ประเภท)',
+        actHint: 'เลือกได้หลายรายการพร้อมกันเพื่อกำหนดความสัมพันธ์ระหว่างพื้นที่',
+        actSelected: 'เลือกแล้ว',
+        actUnselected: 'ไม่เลือก',
+        conflict: 'ระดับความขัดแย้งทางเสียงและความเคลื่อนไหวระหว่างกิจกรรม',
+        conflictOpts: [
+          'ต่ำ — กิจกรรมกลมกลืนกัน สามารถเปิดพื้นที่เชื่อมต่อถึงกันได้',
+          'ปานกลาง — ควรมีพื้นที่กันชนหรือฉากกั้นระดับสายตา',
+          'สูง — ต้องแยกโซนชัดเจนและเพิ่มผนังกันเสียงรบกวน'
+        ],
+        secDim: 'ส่วนที่ 4: ปัจจัยมนุษย์ 4 มิติ',
+        dimProx: '1. ระยะห่างระหว่างบุคคล (Proxemics)',
+        proxMin: '60 ซม. (ใกล้ชิด)',
+        proxMax: '300 ซม. (ระยะสาธารณะ)',
+        dimEnc: '2. ระดับการปิดล้อมและมุมหลบพัก (Refuge vs. Prospect)',
+        encMin: '10% (เปิดโล่งมองเห็นทั่วถึง)',
+        encMax: '100% (ผนังปิดล้อมเป็นส่วนตัวสูง)',
+        dimCirc: '3. ความกว้างทางสัญจรหลัก (Anthropometric Circulation)',
+        circMin: '90 ซม. (ทางเดินเดี่ยว)',
+        circMax: '360 ซม. (โถงสัญจรหลัก/วีลแชร์สวนกัน)',
+        dimSup: '4. ความต้องการพื้นที่สนับสนุนและจัดเก็บ',
+        supMin: '10% (อุปกรณ์พกพา)',
+        supMax: '50% (คลังวัสดุ/เครื่องมือเฉพาะทาง)',
+        seatingPattern: 'รูปแบบการจัดที่นั่งและทิศทางปฏิสัมพันธ์',
+        seatingOpts: [
+          'หันเข้าหากัน (Sociopetal — ส่งเสริมการสนทนาและระดมสมอง)',
+          'หันหน้าทิศทางเดียว (Unidirectional — การบรรยาย สาธิต และรับชม)',
+          'แยกมุมเป็นส่วนตัว (Sociofugal — ลดการสบตา เน้นสมาธิรายบุคคล)'
+        ],
+        diagTitle: 'ผังแนวความคิดเชิงพื้นที่แบบสัญลักษณ์ทางสถาปัตยกรรม',
+        diagSub: 'รูปทรงมนุษย์มุมมองด้านบน กรวยการมองเห็น ผนังปิดล้อม เส้นทางสัญจร และเส้นบอกขนาดมาตรฐาน',
+        scaleCm: 'มาตราส่วนระดับสัดส่วนมนุษย์ (ซม.)',
+        scaleM: 'มาตราส่วนระดับผังโซน (ม.)',
+        kpi1: 'พื้นที่ใช้สอยรวมโดยประมาณ',
+        kpi2: 'อัตราส่วนพื้นที่ต่อคน',
+        kpi3: 'ความกว้างทางสัญจรหลัก',
+        kpi4: 'ชุดเครื่องเรือนที่แนะนำ',
+        specTitle: 'ตารางสรุปข้อกำหนดการออกแบบสถาปัตยกรรม 4 หมวด',
+        specSub: 'สังเคราะห์จากจำนวนผู้ใช้งาน ประเภทอาคาร กิจกรรมที่คาดหวัง และปัจจัยมนุษย์ 4 มิติ',
+        cat1: '1. การวางผังและสัดส่วนพื้นที่ใช้สอย (ตร.ม. และอัตราส่วนต่อคน)',
+        cat2: '2. ระยะสัดส่วนมนุษย์และเครื่องเรือน',
+        cat3: '3. สภาพแวดล้อมน่าสบาย แสง เสียง และวัสดุ',
+        cat4: '4. ข้อกำหนดเฉพาะทางตามประเภทอาคาร',
+        theoryTitle: 'รายการตำราและทฤษฎีสากลอ้างอิง (14 ผลงานหลัก)',
+        discTitle: 'หมายเหตุทางวิชาการ:',
+        discBody: 'ตัวเลขระยะหน่วยเซนติเมตร (ซม.) เมตร (ม.) และพื้นที่ใช้สอยหน่วยตารางเมตร (ตร.ม.) เป็นค่าอ้างอิงเชิงแนวคิดเบื้องต้นที่ประมวลผลจากตำราและทฤษฎีทางสถาปัตยกรรมและจิตวิทยาสิ่งแวดล้อม เพื่อใช้ตั้งสมมติฐานในการวางผังเบื้องต้น ผู้ใช้งานควรตรวจสอบร่วมกับกฎหมายควบคุมอาคาร มาตรฐานความปลอดภัย และบริบทพื้นที่จริงเสมอ',
+        footerCredit: 'พัฒนาโดย อาจารย์ณัชชา โลหะพิริยกุล สาขาวิชาสถาปัตยกรรม มหาวิทยาลัยเทคโนโลยีราชมงคลสุวรรณภูมิ',
+        legSym1: 'วงอาณาเขตส่วนบุคคล',
+        legSym2: 'บุคคลและทิศสายตา',
+        legSym3: 'กรวยการมองเห็น',
+        legSym4: 'ผนังปิดล้อม / ฉากกั้น',
+        legSym5: 'สัญจรและวงสวิงประตู'
+      },
+      en: {
+        subtitle: 'Synthesizing 4 Human Dimensions, Occupational Contexts, and Expected Activities into Architectural Design Specifications',
+        langBtn: 'ไทย / EN',
+        resetBtn: 'Reset Defaults',
+        printBtn: 'Print Design Brief',
+        presetsTitle: 'Case Study Presets:',
+        presets: {
+          youth: '1. Next-Gen Youth Learning Center',
+          academic: '2. Scholars & Educators',
+          elderly: '3. Older Adults & Intergenerational Community',
+          medical: '4. Healthcare Personnel & Patients',
+          retail: '5. Retailers & Commercial Visitors'
+        },
+        secUsers: 'Part 1: Number of Users',
+        ucBtns: ['1 Person', '2 People', '3–6 People', '7–15 People', '16–30 People', '> 30 People'],
+        exactUsers: 'Exact count:',
+        unitPerson: 'users',
+        secOcc: 'Part 2: Occupational & Building-User Groups (18 Typologies)',
+        occPlaceholder: 'Quick search (e.g., Hospital, Transit, Museum, Workshop)...',
+        secAct: 'Part 3: Expected Activities (7 Types)',
+        actHint: 'Select multiple activities simultaneously to determine spatial relationships',
+        actSelected: 'Selected',
+        actUnselected: 'Off',
+        conflict: 'Acoustic & Movement Conflict Between Activities',
+        conflictOpts: [
+          'Low — Harmonious activities suitable for open spatial continuity',
+          'Moderate — Requires buffer zones or visual screening partitions',
+          'High — Requires strict zoning separation and acoustic isolation walls'
+        ],
+        secDim: 'Part 4: 4 Human Dimensions',
+        dimProx: '1. Interpersonal Distance (Proxemics)',
+        proxMin: '60 cm (Intimate/Close)',
+        proxMax: '300 cm (Public Distance)',
+        dimEnc: '2. Enclosure & Refuge Level (Refuge vs. Prospect)',
+        encMin: '10% (Open Visual Prospect)',
+        encMax: '100% (Enclosed Private Refuge)',
+        dimCirc: '3. Primary Circulation Width (Anthropometric)',
+        circMin: '90 cm (Single Passage)',
+        circMax: '360 cm (Primary Concourse / Dual Wheelchair)',
+        dimSup: '4. Support & Storage Space Demand',
+        supMin: '10% (Portable Gear)',
+        supMax: '50% (Specialized Storage / Equipment)',
+        seatingPattern: 'Seating Arrangement & Interaction Orientation',
+        seatingOpts: [
+          'Sociopetal — Inward-facing clusters encouraging dialogue and collaboration',
+          'Unidirectional — Forward-facing rows for lectures, demonstrations, and viewing',
+          'Sociofugal — Outward/angled positions preserving individual privacy and focus'
+        ],
+        diagTitle: 'Architectural Plan Notation Conceptual Diagram',
+        diagSub: 'Top-view anthropometric figures, vision cones, enclosure walls, circulation flow, and architectural dimension chains',
+        scaleCm: 'Human Ergonomic Scale (cm)',
+        scaleM: 'Spatial Zone Scale (m)',
+        kpi1: 'Total Estimated Floor Area',
+        kpi2: 'Area per Person',
+        kpi3: 'Primary Circulation Width',
+        kpi4: 'Recommended Furniture Sets',
+        specTitle: '4-Category Architectural Design Specifications',
+        specSub: 'Synthesized from user count, building typology, expected activities, and 4 human dimensions',
+        cat1: '1. Spatial Layout & Floor Area Proportions (sq.m. & per-user ratio)',
+        cat2: '2. Anthropometric Dimensions & Furniture',
+        cat3: '3. Environmental Comfort, Lighting, Acoustics & Materiality',
+        cat4: '4. Building-Typology Specific Requirements',
+        theoryTitle: 'International Textbooks & Theoretical References (14 Core Works)',
+        discTitle: 'Academic Note:',
+        discBody: 'All dimensions in centimeters (cm), meters (m), and floor areas in square meters (sq.m.) represent preliminary conceptual values synthesized from architectural and environmental psychology literature for early spatial programming. Always verify against local building codes, safety standards, and site-specific constraints.',
+        footerCredit: 'Developed by Lecturer Natcha Lohapiriyakul, Department of Architecture, Rajamangala University of Technology Suvarnabhumi',
+        legSym1: 'Individual Proxemic Bubble',
+        legSym2: 'Person & Gaze',
+        legSym3: 'Vision Cone',
+        legSym4: 'Enclosure / Screen',
+        legSym5: 'Circulation & Door'
+      }
+    };
+
+    // Complete 14 International Textbooks & Theories Reference List
+    const INTERNATIONAL_THEORIES = [
+      {
+        author: 'Henry Dreyfuss (1955)',
+        work: 'The Measure of Man: Human Factors in Design',
+        th: 'กำหนดระยะเอื้อม ระดับสายตา และสัดส่วนการทำงานของร่างกายมนุษย์ในท่าทางต่าง ๆ',
+        en: 'Establishes human reach envelopes, eye levels, and working posture clearances.'
+      },
+      {
+        author: 'Julius Panero & Martin Zelnik (1979)',
+        work: 'Human Dimension & Interior Space',
+        th: 'มาตรฐานระยะห่างเครื่องเรือน ช่องทางเดิน และพื้นที่ใช้งานภายในอาคารตามหลักการยศาสตร์',
+        en: 'Defines interior furniture clearances, passage widths, and ergonomic spatial standards.'
+      },
+      {
+        author: 'Ernst Neufert (1936)',
+        work: 'Architects’ Data (Bauentwurfslehre)',
+        th: 'ระบบสัญลักษณ์ทางสถาปัตยกรรม ขนาดห้อง และมาตรฐานการวางผังอาคารทุกประเภท',
+        en: 'Provides architectural plan notation, room sizing standards, and building typology layouts.'
+      },
+      {
+        author: 'Ronald Mace (1985)',
+        work: 'Universal Design Principles',
+        th: 'หลักการออกแบบเพื่อทุกคน รองรับผู้สูงอายุและผู้ใช้วีลแชร์ด้วยทางเดินกว้างและพื้นที่กลับตัว',
+        en: 'Governs equitable accessibility, wide barrier-free corridors, and wheelchair turning radii.'
+      },
+      {
+        author: 'Roger Barker (1968)',
+        work: 'Ecological Psychology & Behavior Settings',
+        th: 'ความสอดคล้องระหว่างขอบเขตพื้นที่กายภาพกับรูปแบบพฤติกรรมที่เกิดขึ้นประจำในสถานที่นั้น',
+        en: 'Aligns physical spatial boundaries with recurring collective behavior settings.'
+      },
+      {
+        author: 'Jan Gehl (1971)',
+        work: 'Life Between Buildings',
+        th: 'การจำแนกกิจกรรมจำเป็น กิจกรรมทางเลือก และกิจกรรมทางสังคม เพื่อออกแบบพื้นที่รองรับการหยุดพักและพบปะ',
+        en: 'Classifies necessary, optional, and social activities to support lingering and encounter.'
+      },
+      {
+        author: 'William H. Whyte (1980)',
+        work: 'The Social Life of Small Urban Spaces',
+        th: 'ปัจจัยที่ดึงดูดผู้คนให้ใช้งานพื้นที่จริง เช่น ที่นั่งปรับเปลี่ยนได้ แสงธรรมชาติ และจุดเชื่อมสัญจร',
+        en: 'Identifies micro-spatial catalysts including movable seating, daylight, and active edges.'
+      },
+      {
+        author: 'Jay Appleton (1975)',
+        work: 'The Experience of Landscape (Prospect-Refuge Theory)',
+        th: 'ทฤษฎีจุดชมวิวและที่หลบภัย สร้างสมดุลระหว่างการมองเห็นพื้นที่กว้างกับการมีผนังโอบล้อมด้านหลัง',
+        en: 'Balances open visual command (prospect) with protected enclosure (refuge).'
+      },
+      {
+        author: 'Edward O. Wilson (1984)',
+        work: 'Biophilia Hypothesis',
+        th: 'ความผูกพันตามธรรมชาติของมนุษย์ที่ต้องการแสงธรรมชาติ พรรณไม้ และวัสดุธรรมชาติเพื่อลดความเครียด',
+        en: 'Integrates daylight, indoor greenery, and natural textures to support psychological well-being.'
+      },
+      {
+        author: 'Rachel & Stephen Kaplan (1989)',
+        work: 'The Experience of Nature (Attention Restoration Theory - ART)',
+        th: 'การฟื้นฟูความเหนื่อยล้าทางสมาธิจากการทำงานหนักด้วยมุมพักสายตาและสภาพแวดล้อมธรรมชาติ',
+        en: 'Restores directed attention fatigue through soft fascination and restorative views.'
+      },
+      {
+        author: 'Edward T. Hall (1966)',
+        work: 'The Hidden Dimension (Proxemics)',
+        th: 'ทฤษฎีระยะห่างระหว่างบุคคล 4 ระดับ (ใกล้ชิด ส่วนตัว สังคม สาธารณะ) ที่กำหนดขนาดวงพื้นที่ใช้งาน',
+        en: 'Defines the four interpersonal spatial zones (intimate, personal, social, public).'
+      },
+      {
+        author: 'Humphry Osmond (1957)',
+        work: 'Sociopetal vs. Sociofugal Spatial Design',
+        th: 'การจัดวางที่นั่งแบบหันเข้าหากันเพื่อส่งเสริมปฏิสัมพันธ์ เทียบกับการจัดวางแบบแยกมุมเพื่อความเป็นส่วนตัว',
+        en: 'Contrasts sociopetal seating that fosters interaction against sociofugal privacy layouts.'
+      },
+      {
+        author: 'Oscar Newman (1972)',
+        work: 'Defensible Space Theory',
+        th: 'การแบ่งลำดับขอบเขตพื้นที่สาธารณะ กึ่งสาธารณะ และส่วนตัว เพื่อสร้างความปลอดภัยและการดูแลร่วมกัน',
+        en: 'Structures public, semi-public, and private territorial thresholds for natural surveillance.'
+      },
+      {
+        author: 'Amos Rapoport (1969)',
+        work: 'House Form and Culture',
+        th: 'อิทธิพลของค่านิยม วัฒนธรรม และวิถีปฏิบัติทางสังคมที่มีต่อการจัดลำดับและขอบเขตของพื้นที่สถาปัตยกรรม',
+        en: 'Explains how cultural norms and social conventions shape architectural zoning and boundaries.'
+      }
+    ];
+
+    // User Count Controls
+    function setUserCount(n) {
+      const count = Math.max(1, Math.min(500, parseInt(n, 10) || 1));
+      state.userCount = count;
+      document.getElementById('input-user-count').value = count;
+      updateUserCountButtons();
+      recalculate();
+    }
+
+    function stepUserCount(delta) {
+      setUserCount(state.userCount + delta);
+    }
+
+    function onUserInput(val) {
+      const parsed = parseInt(val, 10);
+      if (!isNaN(parsed) && parsed >= 1) {
+        state.userCount = Math.min(500, parsed);
+        updateUserCountButtons();
+        recalculate();
+      }
+    }
+
+    function updateUserCountButtons() {
+      const mapVals = [1, 2, 5, 12, 24, 40];
+      const activeTarget = state.userCount === 1 ? 1
+        : state.userCount === 2 ? 2
+        : state.userCount <= 6 ? 5
+        : state.userCount <= 15 ? 12
+        : state.userCount <= 30 ? 24
+        : 40;
+
+      mapVals.forEach(v => {
+        const btn = document.getElementById('uc-btn-' + v);
+        if (!btn) return;
+        if (v === activeTarget) {
+          btn.className = 'uc-btn py-2 px-2 rounded-xl border border-[#C86D51] bg-[#FDF3EF] text-xs font-semibold text-[#9E4B32] transition';
+        } else {
+          btn.className = 'uc-btn py-2 px-2 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] text-xs font-medium text-[#232220] transition';
+        }
+      });
+    }
+
+    // Occupation Selection & Filtering
+    function selectOcc(id) {
+      state.occId = id;
+      document.querySelectorAll('.occ-btn').forEach(btn => {
+        const bId = parseInt(btn.getAttribute('data-occ'), 10);
+        const titleEl = btn.querySelector('.occ-title');
+        if (bId === id) {
+          btn.className = 'occ-btn text-left p-2.5 rounded-xl border border-[#C86D51] bg-[#FDF3EF] transition';
+          if (titleEl) titleEl.className = 'occ-title text-xs font-semibold text-[#9E4B32]';
+        } else {
+          btn.className = 'occ-btn text-left p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] transition';
+          if (titleEl) titleEl.className = 'occ-title text-xs font-semibold text-[#232220]';
+        }
+      });
+      recalculate();
+    }
+
+    function filterOccButtons(query) {
+      const q = query.trim().toLowerCase();
+      document.querySelectorAll('.occ-btn').forEach(btn => {
+        const text = btn.textContent.toLowerCase();
+        btn.style.display = (!q || text.includes(q)) ? 'block' : 'none';
+      });
+    }
+
+    // Expected Activities Toggle
+    function toggleAct(idx) {
+      state.activities[idx] = !state.activities[idx];
+      syncActivityButtons();
+      recalculate();
+    }
+
+    function syncActivityButtons() {
+      const t = TEXT_DICT[state.lang];
+      let selectedCount = 0;
+      state.activities.forEach((isOn, idx) => {
+        if (isOn) selectedCount++;
+        const btn = document.getElementById('act-btn-' + idx);
+        const lbl = btn.querySelector('.act-label');
+        const st = btn.querySelector('.act-state');
+        lbl.textContent = state.lang === 'th' ? ACT_LABELS[idx].th : ACT_LABELS[idx].en;
+
+        if (isOn) {
+          btn.className = 'act-btn flex items-center justify-between p-2.5 rounded-xl border border-[#C86D51] bg-[#FDF3EF] text-left transition';
+          lbl.className = 'act-label text-xs font-medium text-[#232220]';
+          st.className = 'act-state text-[11px] font-semibold text-[#9E4B32]';
+          st.textContent = t.actSelected;
+        } else {
+          btn.className = 'act-btn flex items-center justify-between p-2.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] text-left transition';
+          lbl.className = 'act-label text-xs font-medium text-[#625F59]';
+          st.className = 'act-state text-[11px] text-[#8E8A82]';
+          st.textContent = t.actUnselected;
+        }
+      });
+
+      document.getElementById('badge-act-count').textContent = state.lang === 'th'
+        ? `เลือกแล้ว ${selectedCount} รายการ`
+        : `${selectedCount} selected`;
+    }
+
+    // Scale Switch
+    function setScale(mode) {
+      state.scale = mode;
+      const btnCm = document.getElementById('btn-scale-cm');
+      const btnM = document.getElementById('btn-scale-m');
+      if (mode === 'cm') {
+        btnCm.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#9E4B32] shadow-sm transition';
+        btnM.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-[#625F59] hover:text-[#232220] transition';
+      } else {
+        btnM.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#9E4B32] shadow-sm transition';
+        btnCm.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-[#625F59] hover:text-[#232220] transition';
+      }
+      recalculate();
+    }
+
+    // Bilingual Toggle
+    function toggleLang() {
+      state.lang = state.lang === 'th' ? 'en' : 'th';
+      document.documentElement.lang = state.lang;
+      applyTranslations();
+      recalculate();
+    }
+
+    function applyTranslations() {
+      const t = TEXT_DICT[state.lang];
+      const isTh = state.lang === 'th';
+
+      document.getElementById('lbl-subtitle').textContent = t.subtitle;
+      document.getElementById('lbl-lang-btn').textContent = t.langBtn;
+      document.getElementById('btn-reset').textContent = t.resetBtn;
+      document.getElementById('lbl-print-btn').textContent = t.printBtn;
+      document.getElementById('lbl-presets-title').textContent = t.presetsTitle;
+
+      document.getElementById('preset-youth').textContent = t.presets.youth;
+      document.getElementById('preset-academic').textContent = t.presets.academic;
+      document.getElementById('preset-elderly').textContent = t.presets.elderly;
+      document.getElementById('preset-medical').textContent = t.presets.medical;
+      document.getElementById('preset-retail').textContent = t.presets.retail;
+
+      document.querySelector('#lbl-sec-users span:last-child').textContent = t.secUsers;
+      [1, 2, 5, 12, 24, 40].forEach((val, idx) => {
+        document.getElementById('uc-btn-' + val).textContent = t.ucBtns[idx];
+      });
+      document.getElementById('lbl-exact-users').textContent = t.exactUsers;
+      document.getElementById('lbl-unit-person').textContent = t.unitPerson;
+
+      document.querySelector('#lbl-sec-occ span:last-child').textContent = t.secOcc;
+      document.getElementById('input-occ-search').placeholder = t.occPlaceholder;
+
+      document.querySelectorAll('.occ-btn').forEach(btn => {
+        const id = parseInt(btn.getAttribute('data-occ'), 10);
+        const occ = OCC_DATA[id];
+        if (occ) {
+          btn.querySelector('.occ-title').textContent = isTh ? occ.thTitle : occ.enTitle;
+          btn.querySelector('.occ-sub').textContent = isTh ? occ.thTypo : occ.enTypo;
+        }
+      });
+
+      document.querySelector('#lbl-sec-act span:last-child').textContent = t.secAct;
+      document.getElementById('lbl-act-hint').textContent = t.actHint;
+      syncActivityButtons();
+
+      document.getElementById('lbl-conflict').textContent = t.conflict;
+      const conflictSel = document.getElementById('sel-conflict');
+      Array.from(conflictSel.options).forEach((opt, i) => { opt.textContent = t.conflictOpts[i]; });
+
+      document.querySelector('#lbl-sec-dim span:last-child').textContent = t.secDim;
+      document.getElementById('lbl-dim-prox').textContent = t.dimProx;
+      document.getElementById('lbl-prox-min').textContent = t.proxMin;
+      document.getElementById('lbl-prox-max').textContent = t.proxMax;
+
+      document.getElementById('lbl-dim-enclosure').textContent = t.dimEnc;
+      document.getElementById('lbl-enc-min').textContent = t.encMin;
+      document.getElementById('lbl-enc-max').textContent = t.encMax;
+
+      document.getElementById('lbl-dim-circ').textContent = t.dimCirc;
+      document.getElementById('lbl-circ-min').textContent = t.circMin;
+      document.getElementById('lbl-circ-max').textContent = t.circMax;
+
+      document.getElementById('lbl-dim-support').textContent = t.dimSup;
+      document.getElementById('lbl-sup-min').textContent = t.supMin;
+      document.getElementById('lbl-sup-max').textContent = t.supMax;
+
+      document.getElementById('lbl-seating-pattern').textContent = t.seatingPattern;
+      const seatSel = document.getElementById('sel-seating');
+      Array.from(seatSel.options).forEach((opt, i) => { opt.textContent = t.seatingOpts[i]; });
+
+      document.getElementById('lbl-diag-title').textContent = t.diagTitle;
+      document.getElementById('lbl-diag-sub').textContent = t.diagSub;
+      document.getElementById('btn-scale-cm').textContent = t.scaleCm;
+      document.getElementById('btn-scale-m').textContent = t.scaleM;
+
+      document.getElementById('kpi-1-lbl').textContent = t.kpi1;
+      document.getElementById('kpi-2-lbl').textContent = t.kpi2;
+      document.getElementById('kpi-3-lbl').textContent = t.kpi3;
+      document.getElementById('kpi-4-lbl').textContent = t.kpi4;
+
+      document.getElementById('lbl-spec-title').textContent = t.specTitle;
+      document.getElementById('lbl-spec-sub').textContent = t.specSub;
+      document.querySelector('#lbl-cat-1 span:last-child').textContent = t.cat1;
+      document.querySelector('#lbl-cat-2 span:last-child').textContent = t.cat2;
+      document.querySelector('#lbl-cat-3 span:last-child').textContent = t.cat3;
+      document.querySelector('#lbl-cat-4 span:last-child').textContent = t.cat4;
+
+      document.getElementById('lbl-theory-title').textContent = t.theoryTitle;
+      document.getElementById('lbl-disc-title').textContent = t.discTitle;
+      document.getElementById('lbl-disc-body').textContent = t.discBody;
+      document.getElementById('lbl-footer-credit').textContent = t.footerCredit;
+
+      document.getElementById('leg-sym-1').textContent = t.legSym1;
+      document.getElementById('leg-sym-2').textContent = t.legSym2;
+      document.getElementById('leg-sym-3').textContent = t.legSym3;
+      document.getElementById('leg-sym-4').textContent = t.legSym4;
+      document.getElementById('leg-sym-5').textContent = t.legSym5;
+    }
+
+    // 5 Case Study Presets
+    function applyPreset(key) {
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.className = 'preset-btn px-3 py-1.5 rounded-lg border border-[#E6E3DC] bg-[#FAF9F6] hover:border-[#C86D51] text-xs text-[#232220] transition';
+      });
+      const activeBtn = document.getElementById('preset-' + key);
+      if (activeBtn) {
+        activeBtn.className = 'preset-btn px-3 py-1.5 rounded-lg border border-[#C86D51] bg-[#FDF3EF] text-xs font-semibold text-[#9E4B32] transition';
+      }
+
+      if (key === 'youth') {
+        setUserCount(8);
+        selectOcc(1);
+        state.activities = [true, true, true, true, false, true, false];
+        document.getElementById('sel-conflict').value = 'medium';
+        document.getElementById('rng-proxemics').value = 120;
+        document.getElementById('rng-enclosure').value = 45;
+        document.getElementById('rng-circulation').value = 150;
+        document.getElementById('rng-support').value = 25;
+        document.getElementById('sel-seating').value = 'sociopetal';
+      } else if (key === 'academic') {
+        setUserCount(2);
+        selectOcc(2);
+        state.activities = [true, true, false, true, false, true, false];
+        document.getElementById('sel-conflict').value = 'high';
+        document.getElementById('rng-proxemics').value = 160;
+        document.getElementById('rng-enclosure').value = 75;
+        document.getElementById('rng-circulation').value = 140;
+        document.getElementById('rng-support').value = 35;
+        document.getElementById('sel-seating').value = 'sociofugal';
+      } else if (key === 'elderly') {
+        setUserCount(6);
+        selectOcc(18);
+        state.activities = [false, false, true, false, false, true, true];
+        document.getElementById('sel-conflict').value = 'low';
+        document.getElementById('rng-proxemics').value = 110;
+        document.getElementById('rng-enclosure').value = 35;
+        document.getElementById('rng-circulation').value = 180;
+        document.getElementById('rng-support').value = 20;
+        document.getElementById('sel-seating').value = 'sociopetal';
+      } else if (key === 'medical') {
+        setUserCount(14);
+        selectOcc(4);
+        state.activities = [true, true, false, false, true, true, true];
+        document.getElementById('sel-conflict').value = 'high';
+        document.getElementById('rng-proxemics').value = 175;
+        document.getElementById('rng-enclosure').value = 70;
+        document.getElementById('rng-circulation').value = 220;
+        document.getElementById('rng-support').value = 40;
+        document.getElementById('sel-seating').value = 'unidirectional';
+      } else if (key === 'retail') {
+        setUserCount(28);
+        selectOcc(8);
+        state.activities = [false, false, true, true, false, true, true];
+        document.getElementById('sel-conflict').value = 'medium';
+        document.getElementById('rng-proxemics').value = 145;
+        document.getElementById('rng-enclosure').value = 20;
+        document.getElementById('rng-circulation').value = 270;
+        document.getElementById('rng-support').value = 35;
+        document.getElementById('sel-seating').value = 'unidirectional';
+      }
+
+      syncActivityButtons();
+      recalculate();
+    }
+
+    function resetApp() {
+      applyPreset('youth');
+    }
+
+    // Core Spatial & Architectural Synthesis Calculation
+    function recalculate() {
+      const isTh = state.lang === 'th';
+      const n = state.userCount;
+      const occ = OCC_DATA[state.occId] || OCC_DATA[1];
+
+      const proxCm = parseInt(document.getElementById('rng-proxemics').value, 10);
+      const proxM = (proxCm / 100).toFixed(2);
+      const enclosurePct = parseInt(document.getElementById('rng-enclosure').value, 10);
+      const circCm = parseInt(document.getElementById('rng-circulation').value, 10);
+      const circM = (circCm / 100).toFixed(2);
+      const supportPct = parseInt(document.getElementById('rng-support').value, 10);
+      const seatingMode = document.getElementById('sel-seating').value;
+      const conflictMode = document.getElementById('sel-conflict').value;
+
+      // Update slider value readouts
+      document.getElementById('val-dim-prox').textContent = isTh
+        ? `${proxCm} ซม. (${proxM} ม.)`
+        : `${proxCm} cm (${proxM} m)`;
+      document.getElementById('val-dim-enclosure').textContent = `${enclosurePct}%`;
+      document.getElementById('val-dim-circ').textContent = isTh
+        ? `${circCm} ซม. (${circM} ม.)`
+        : `${circCm} cm (${circM} m)`;
+      document.getElementById('val-dim-support').textContent = `${supportPct}%`;
+
+      // Update user density badge
+      const densityLabelTh = n === 1 ? 'รายบุคคล (1 คน)'
+        : n === 2 ? 'คู่สนทนา (2 คน)'
+        : n <= 6 ? `กลุ่มย่อย (${n} คน)`
+        : n <= 15 ? `กลุ่มปฏิบัติการ (${n} คน)`
+        : n <= 30 ? `ห้องประชุม/สตูดิโอ (${n} คน)`
+        : `โถงรวมกลุ่มใหญ่ (${n} คน)`;
+      const densityLabelEn = n === 1 ? 'Solo (1 user)'
+        : n === 2 ? 'Pair (2 users)'
+        : n <= 6 ? `Small Group (${n} users)`
+        : n <= 15 ? `Workshop Group (${n} users)`
+        : n <= 30 ? `Studio / Seminar (${n} users)`
+        : `Large Assembly (${n} users)`;
+      document.getElementById('badge-user-density').textContent = isTh ? densityLabelTh : densityLabelEn;
+
+      // Calculate Area per Person & Total Area (sq.m.)
+      const proxFactor = (proxCm - 135) * 0.012;
+      const scaleEconomy = n <= 4 ? 1.0 : n <= 15 ? 0.92 : n <= 30 ? 0.85 : 0.78;
+      const areaPerPerson = Math.max(1.8, (occ.baseArea + proxFactor) * scaleEconomy);
+      const coreAreaSqm = areaPerPerson * n;
+      const supportAreaSqm = coreAreaSqm * (supportPct / 100);
+      const totalAreaSqm = (coreAreaSqm + supportAreaSqm).toFixed(1);
+
+      // Buffer Distance (m)
+      const conflictBonus = conflictMode === 'high' ? 1.20 : conflictMode === 'medium' ? 0.60 : 0.20;
+      const bufferM = (1.20 + conflictBonus + (enclosurePct / 100) * 0.60).toFixed(2);
+
+      // Visual Partition Height (cm)
+      const partitionCm = Math.round(75 + (enclosurePct * 1.15));
+
+      // Furniture Sets
+      const seatsPerSet = n === 1 ? 1 : n === 2 ? 2 : seatingMode === 'sociopetal' ? 6 : 4;
+      const furnitureSets = Math.max(1, Math.ceil(n / seatsPerSet));
+
+      // Update 4 KPI Cards
+      document.getElementById('kpi-1-val').textContent = isTh ? `${totalAreaSqm} ตร.ม.` : `${totalAreaSqm} sq.m.`;
+      document.getElementById('kpi-2-val').textContent = isTh ? `${areaPerPerson.toFixed(2)} ตร.ม./คน` : `${areaPerPerson.toFixed(2)} sq.m./user`;
+      document.getElementById('kpi-3-val').textContent = isTh ? `${circCm} ซม. (${circM} ม.)` : `${circCm} cm (${circM} m)`;
+      document.getElementById('kpi-4-val').textContent = isTh
+        ? `${furnitureSets} ชุด (${n} ที่นั่ง)`
+        : `${furnitureSets} sets (${n} seats)`;
+
+      // Update SVG Architectural Plan Diagram
+      updateDiagram({
+        isTh, n, totalAreaSqm, coreAreaSqm: coreAreaSqm.toFixed(1),
+        proxCm, proxM, circCm, circM, enclosurePct, supportPct, bufferM, seatingMode
+      });
+
+      // Update 4-Category Architectural Design Specifications & 14 Theories
+      updateSpecifications({
+        isTh, n, occ, totalAreaSqm, coreAreaSqm: coreAreaSqm.toFixed(1), supportAreaSqm: supportAreaSqm.toFixed(1),
+        areaPerPerson, proxCm, proxM, circCm, circM, enclosurePct, supportPct, bufferM,
+        partitionCm, furnitureSets, seatingMode, conflictMode
+      });
+    }
+
+    function updateDiagram(d) {
+      const isTh = d.isTh;
+
+      // 1. Graphic Scale Bar Ticks
+      if (state.scale === 'cm') {
+        document.getElementById('tick-0').textContent = '0';
+        document.getElementById('tick-1').textContent = '50';
+        document.getElementById('tick-2').textContent = '100';
+        document.getElementById('tick-3').textContent = isTh ? '200 ซม.' : '200 cm';
+      } else {
+        document.getElementById('tick-0').textContent = '0';
+        document.getElementById('tick-1').textContent = '2.0';
+        document.getElementById('tick-2').textContent = '4.0';
+        document.getElementById('tick-3').textContent = isTh ? '8.0 ม.' : '8.0 m';
+      }
+
+      // 2. Core & Support Zone Geometry
+      const supW = Math.round(120 + (d.supportPct / 50) * 90);
+      const coreX = 104;
+      const coreY = 82;
+      const coreH = 208;
+      const gapW = 28;
+      const coreW = 566 - supW - gapW;
+      const supX = coreX + coreW + gapW;
+
+      document.getElementById('svg-core').setAttribute('x', coreX);
+      document.getElementById('svg-core').setAttribute('width', coreW);
+      document.getElementById('svg-support').setAttribute('x', supX);
+      document.getElementById('svg-support').setAttribute('width', supW);
+      document.getElementById('svg-txt-support').setAttribute('x', supX + 12);
+      document.getElementById('svg-txt-support-dim').setAttribute('x', supX + 12);
+
+      // Internal architectural storage/counter symbols inside Support Zone
+      const innerFurnW = Math.max(84, supW - 32);
+      document.getElementById('svg-support-furniture').innerHTML = `
+        <rect x="${supX + 16}" y="136" width="${innerFurnW}" height="22" rx="2" fill="#FFFFFF" stroke="#5B7B6A" stroke-width="1.2" />
+        <line x1="${supX + 16 + innerFurnW * 0.33}" y1="136" x2="${supX + 16 + innerFurnW * 0.33}" y2="158" stroke="#5B7B6A" stroke-width="1" />
+        <line x1="${supX + 16 + innerFurnW * 0.66}" y1="136" x2="${supX + 16 + innerFurnW * 0.66}" y2="158" stroke="#5B7B6A" stroke-width="1" />
+        <rect x="${supX + 16}" y="248" width="${innerFurnW}" height="26" rx="2" fill="#FFFFFF" stroke="#5B7B6A" stroke-width="1.2" />
+        <line x1="${supX + 16}" y1="248" x2="${supX + 16 + innerFurnW}" y2="274" stroke="#5B7B6A" stroke-width="0.8" stroke-dasharray="2 2" />
+      `;
+
+      // Update Labels on SVG Zones
+      document.getElementById('svg-txt-buffer').textContent = isTh
+        ? `พื้นที่กันชนและขอบเขตความปลอดภัย: ${d.bufferM} ม.`
+        : `Buffer & Safety Perimeter: ${d.bufferM} m`;
+      document.getElementById('svg-txt-corridor').textContent = isTh
+        ? `ความกว้างทางสัญจรหลัก: ${d.circCm} ซม. (${d.circM} ม.)`
+        : `Primary Circulation Width: ${d.circCm} cm (${d.circM} m)`;
+      document.getElementById('svg-txt-core').textContent = isTh
+        ? `พื้นที่กิจกรรมหลัก (${d.n} คน)`
+        : `Core Activity Zone (${d.n} users)`;
+      document.getElementById('svg-txt-core-dim').textContent = isTh
+        ? `พื้นที่ใช้สอยรวมประมาณ ${d.totalAreaSqm} ตร.ม.`
+        : `Total Est. Area: ${d.totalAreaSqm} sq.m.`;
+      document.getElementById('svg-txt-support').textContent = isTh
+        ? 'พื้นที่สนับสนุนและจัดเก็บ'
+        : 'Support & Storage Zone';
+      document.getElementById('svg-txt-support-dim').textContent = isTh
+        ? `สัดส่วนพื้นที่รอง ${d.supportPct}%`
+        : `Support Allocation ${d.supportPct}%`;
+
+      const cx = Math.round(coreX + coreW / 2);
+      const cy = 200;
+
+      // 3. Enclosure Walls & Screens (Ching / Appleton)
+      const enclosureLayer = document.getElementById('svg-enclosure-layer');
+      let encHtml = '';
+      if (d.enclosurePct >= 65) {
+        // High Refuge: Solid Wall Poche
+        encHtml += `
+          <rect x="${coreX - 4}" y="${coreY - 4}" width="8" height="76" fill="url(#wall-poche)" stroke="#232220" stroke-width="1.5" />
+          <rect x="${coreX - 4}" y="${coreY + 130}" width="8" height="82" fill="url(#wall-poche)" stroke="#232220" stroke-width="1.5" />
+          <rect x="${coreX - 4}" y="${coreY - 4}" width="${coreW * 0.65}" height="7" fill="url(#wall-poche)" stroke="#232220" stroke-width="1.4" />
+        `;
+      } else if (d.enclosurePct >= 35) {
+        // Medium Refuge: Semi-permeable Louvered Screen
+        encHtml += `
+          <rect x="${coreX - 3}" y="${coreY + 12}" width="6" height="60" fill="#FFFFFF" stroke="#8C422B" stroke-width="1.4" stroke-dasharray="4 2" />
+          <rect x="${coreX - 3}" y="${coreY + 132}" width="6" height="62" fill="#FFFFFF" stroke="#8C4220" stroke-width="1.4" stroke-dasharray="4 2" />
+          <line x1="${coreX + 16}" y1="${coreY}" x2="${coreX + coreW * 0.6}" y2="${coreY}" stroke="#8C422B" stroke-width="3" stroke-dasharray="8 4" />
+        `;
+      } else {
+        // Low Enclosure / High Prospect: Open Dashed Spatial Boundary
+        encHtml += `
+          <line x1="${coreX}" y1="${coreY + 10}" x2="${coreX}" y2="${coreY + 72}" stroke="#C86D51" stroke-width="1.5" stroke-dasharray="3 3" />
+          <line x1="${coreX}" y1="${coreY + 132}" x2="${coreX}" y2="${coreY + coreH - 10}" stroke="#C86D51" stroke-width="1.5" stroke-dasharray="3 3" />
+        `;
+      }
+      enclosureLayer.innerHTML = encHtml;
+
+      // 4. Door Swing & Circulation Flow Arrows (Alexander / Gehl)
+      const circLayer = document.getElementById('svg-circulation-layer');
+      const entryY = coreY + 102;
+      const bridgeMidX = coreX + coreW + Math.round(gapW / 2);
+      const circLabel = isTh ? 'ทางเข้าหลัก' : 'Entry';
+      const linkLabel = isTh ? 'เชื่อมโซน' : 'Link';
+
+      circLayer.innerHTML = `
+        <rect x="${coreX - 6}" y="${entryY - 24}" width="12" height="48" fill="#FAF9F6" />
+        <path d="M ${coreX} ${entryY - 24} A 26 26 0 0 1 ${coreX + 24} ${entryY}" fill="none" stroke="#5B7B6A" stroke-width="1" stroke-dasharray="2 2" />
+        <line x1="${coreX}" y1="${entryY - 24}" x2="${coreX + 24}" y2="${entryY - 24}" stroke="#5B7B6A" stroke-width="1.4" />
+        <path d="M 50 ${entryY} L ${coreX + 34} ${entryY}" fill="none" stroke="#5B7B6A" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#flow-arrow)" />
+        <text x="52" y="${entryY - 7}" font-size="9.5" fill="#2F483B" font-weight="600">${circLabel}</text>
+        <path d="M ${coreX + coreW - 12} ${entryY} L ${supX + 14} ${entryY}" fill="none" stroke="#5B7B6A" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#flow-arrow)" />
+        <text x="${bridgeMidX}" y="${entryY - 7}" text-anchor="middle" font-size="9" fill="#2F483B">${linkLabel}</text>
+      `;
+
+      // 5. Individual Proxemic Bubbles, Vision Cones & Top-View Anthropometric Figures (Hall / Neufert / Panero / Osmond)
+      const peopleLayer = document.getElementById('svg-people-layer');
+      const maxDraw = Math.min(18, d.n);
+      const pxPerCm = state.scale === 'cm' ? 0.30 : 0.20;
+      const bubbleR = Math.min(44, Math.max(15, (d.proxCm / 2) * pxPerCm));
+      const targetSpacingPx = bubbleR * 2.04;
+      const figScale = state.scale === 'cm' ? 0.96 : 0.78;
+      const openness = (100 - d.enclosurePct) / 100;
+      const coneLen = Math.round(24 + openness * 36);
+      const coneHalfSpread = Math.round(10 + openness * 16);
+
+      const peopleNodes = [];
+      if (maxDraw === 1) {
+        peopleNodes.push({ x: cx, y: cy, deg: 90, color: '#C86D51', primary: true });
+      } else if (d.seatingMode === 'sociopetal') {
+        const innerCap = Math.min(8, maxDraw);
+        const clusterR = innerCap === 2
+          ? targetSpacingPx / 2
+          : Math.max(targetSpacingPx / (2 * Math.sin(Math.PI / innerCap)), targetSpacingPx * 0.72);
+        for (let i = 0; i < innerCap; i++) {
+          const angleDeg = i * (360 / innerCap) - 90;
+          const rad = angleDeg * (Math.PI / 180);
+          peopleNodes.push({
+            x: cx + Math.cos(rad) * clusterR,
+            y: cy + Math.sin(rad) * clusterR,
+            deg: (angleDeg + 270) % 360,
+            color: i === 0 ? '#C86D51' : '#5B7B6A',
+            primary: i === 0
+          });
+        }
+        if (maxDraw > 8) {
+          const outerCap = maxDraw - 8;
+          const outerR = clusterR + targetSpacingPx * 0.95;
+          for (let j = 0; j < outerCap; j++) {
+            const angleDeg = j * (360 / outerCap) - 45;
+            const rad = angleDeg * (Math.PI / 180);
+            peopleNodes.push({
+              x: cx + Math.cos(rad) * outerR,
+              y: cy + Math.sin(rad) * outerR,
+              deg: (angleDeg + 270) % 360,
+              color: '#625F59',
+              primary: false
+            });
+          }
+        }
+      } else if (d.seatingMode === 'unidirectional') {
+        const cols = maxDraw <= 2 ? maxDraw : maxDraw <= 6 ? 3 : maxDraw <= 12 ? 4 : 6;
+        const rows = Math.ceil(maxDraw / cols);
+        const stepX = Math.max(28, targetSpacingPx * 0.88);
+        const stepY = Math.max(28, targetSpacingPx * 0.86);
+        for (let i = 0; i < maxDraw; i++) {
+          const r = Math.floor(i / cols);
+          const c = i % cols;
+          const colsInRow = r === rows - 1 ? (maxDraw - r * cols) : cols;
+          const px = cx + (c - (colsInRow - 1) / 2) * stepX;
+          const py = cy + 6 + (r - (rows - 1) / 2) * stepY;
+          peopleNodes.push({
+            x: px,
+            y: py,
+            deg: 90,
+            color: i === 0 ? '#C86D51' : '#5B7B6A',
+            primary: i === 0
+          });
+        }
+      } else {
+        // Sociofugal: outward / staggered privacy layout
+        const cols = maxDraw <= 2 ? 2 : maxDraw <= 6 ? 3 : maxDraw <= 12 ? 4 : 6;
+        const rows = Math.ceil(maxDraw / cols);
+        const stepX = Math.max(32, targetSpacingPx * 0.98);
+        const stepY = Math.max(30, targetSpacingPx * 0.92);
+        for (let i = 0; i < maxDraw; i++) {
+          const r = Math.floor(i / cols);
+          const c = i % cols;
+          const colsInRow = r === rows - 1 ? (maxDraw - r * cols) : cols;
+          const stagger = (r % 2 === 1) ? stepX * 0.25 : -stepX * 0.15;
+          const px = cx + (c - (colsInRow - 1) / 2) * stepX + stagger;
+          const py = cy + 6 + (r - (rows - 1) / 2) * stepY;
+          const deg = (c < colsInRow / 2 ? 315 : 45) + (r % 2 === 1 ? 180 : 0);
+          peopleNodes.push({
+            x: px,
+            y: py,
+            deg: deg % 360,
+            color: i === 0 ? '#C86D51' : '#5B7B6A',
+            primary: i === 0
+          });
+        }
+      }
+
+      // Detect overlap / crowding when bubbles overlap significantly or exceed core zone bounds
+      let overlapCount = 0;
+      let outOfBoundsCount = 0;
+      const overlappedIndices = new Set();
+      const padX = 16;
+      const padTop = 44;
+      const padBottom = 14;
+
+      for (let i = 0; i < peopleNodes.length; i++) {
+        const p1 = peopleNodes[i];
+        if (
+          p1.x - bubbleR * 0.72 < coreX + padX ||
+          p1.x + bubbleR * 0.72 > coreX + coreW - padX ||
+          p1.y - bubbleR * 0.72 < coreY + padTop ||
+          p1.y + bubbleR * 0.72 > coreY + coreH - padBottom
+        ) {
+          outOfBoundsCount++;
+          overlappedIndices.add(i);
+        }
+        for (let j = i + 1; j < peopleNodes.length; j++) {
+          const p2 = peopleNodes[j];
+          const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+          if (dist < bubbleR * 1.88) {
+            overlapCount++;
+            overlappedIndices.add(i);
+            overlappedIndices.add(j);
+          }
+        }
+      }
+
+      const isCrowded = overlapCount > 0 || outOfBoundsCount > 0 || d.n > 18;
+
+      // Render individual vision cones, individual proxemic bubbles, and top-view human silhouettes
+      let conesHtml = '';
+      let bubblesHtml = '';
+      let figuresHtml = '';
+
+      peopleNodes.forEach((p, idx) => {
+        const isOverlapped = overlappedIndices.has(idx);
+        const rx = p.x.toFixed(1);
+        const ry = p.y.toFixed(1);
+
+        // Individual Vision Cone
+        conesHtml += `
+          <g transform="translate(${rx}, ${ry}) rotate(${p.deg})">
+            <polygon points="0,0 ${-coneHalfSpread},${-coneLen} ${coneHalfSpread},${-coneLen}" fill="#2B6CB0" fill-opacity="0.11" />
+          </g>
+        `;
+
+        // Individual Proxemic Bubble (Hall)
+        const strokeColor = isOverlapped ? '#D9534F' : '#2B6CB0';
+        const fillColor = isOverlapped ? '#D9534F' : '#2B6CB0';
+        const fillOp = isOverlapped ? '0.16' : '0.07';
+        bubblesHtml += `
+          <circle cx="${rx}" cy="${ry}" r="${bubbleR.toFixed(1)}" fill="${fillColor}" fill-opacity="${fillOp}" stroke="${strokeColor}" stroke-width="${isOverlapped ? '1.3' : '1.05'}" stroke-dasharray="3 2" />
+        `;
+
+        // Top-View Anthropometric Figure
+        figuresHtml += renderTopViewPerson(p.x, p.y, p.deg, p.color, figScale, p.primary);
+      });
+
+      if (d.n > 18) {
+        figuresHtml += `
+          <rect x="${cx - 24}" y="${cy + 68}" width="48" height="19" rx="9.5" fill="#232220" />
+          <text x="${cx}" y="${cy + 80.5}" text-anchor="middle" font-size="10" fill="#FFFFFF" font-weight="700">+${d.n - 18}</text>
+        `;
+      }
+
+      peopleLayer.innerHTML = conesHtml + bubblesHtml + figuresHtml;
+
+      // 6. Crowding / Overlap Alert Badge
+      const crowdingLayer = document.getElementById('svg-crowding-layer');
+      if (isCrowded) {
+        const warnText = isTh
+          ? 'แจ้งเตือนภาวะแออัด: วงอาณาเขตส่วนบุคคลซ้อนทับ — แนะนำขยายขนาดพื้นที่กิจกรรมหลัก'
+          : 'Crowding Alert: Proxemic bubbles overlap — Expand core zone area';
+        const badgeW = isTh ? 344 : 330;
+        crowdingLayer.innerHTML = `
+          <rect x="${coreX + 12}" y="${coreY + coreH - 25}" width="${badgeW}" height="19" rx="5" fill="#FDF2F2" stroke="#D9534F" stroke-width="1" />
+          <circle cx="${coreX + 22}" cy="${coreY + coreH - 15.5}" r="3.5" fill="#D9534F" />
+          <text x="${coreX + 30}" y="${coreY + coreH - 12}" font-size="9.5" fill="#9B1C1C" font-weight="600">${warnText}</text>
+        `;
+      } else {
+        crowdingLayer.innerHTML = '';
+      }
+
+      // 7. Architectural 45° Tick-Mark Dimension Chains (Center-to-Center Person Distance, Zone Width, Corridor Width)
+      const dimLayer = document.getElementById('svg-dimensions-layer');
+      const estZoneWidthM = Math.max(3.0, Math.sqrt(parseFloat(d.totalAreaSqm) * 1.35)).toFixed(2);
+      const proxLabel = state.scale === 'cm'
+        ? `${d.proxCm} ${isTh ? 'ซม.' : 'cm'}`
+        : `${d.proxM} ${isTh ? 'ม.' : 'm'}`;
+      const widthLabel = state.scale === 'cm'
+        ? `${Math.round(parseFloat(estZoneWidthM) * 100)} ${isTh ? 'ซม.' : 'cm'} (${estZoneWidthM} ${isTh ? 'ม.' : 'm'})`
+        : `${estZoneWidthM} ${isTh ? 'ม.' : 'm'}`;
+      const circDimLabel = state.scale === 'cm'
+        ? `${d.circCm} ${isTh ? 'ซม.' : 'cm'}`
+        : `${d.circM} ${isTh ? 'ม.' : 'm'}`;
+
+      const dimYBottom = coreY + coreH + 18;
+
+      // Center-to-center dimension between two adjacent people (or diameter of individual bubble for 1 user)
+      let c2cDimHtml = '';
+      if (peopleNodes.length >= 2) {
+        const pA = peopleNodes[0];
+        const pB = peopleNodes[1];
+        const midX = (pA.x + pB.x) / 2;
+        const midY = (pA.y + pB.y) / 2;
+        c2cDimHtml = `
+          <line x1="${pA.x.toFixed(1)}" y1="${pA.y.toFixed(1)}" x2="${pB.x.toFixed(1)}" y2="${pB.y.toFixed(1)}" stroke="#232220" stroke-width="1.25" marker-start="url(#arch-tick)" marker-end="url(#arch-tick)" />
+          <rect x="${(midX - 28).toFixed(1)}" y="${(midY - 8).toFixed(1)}" width="56" height="14" rx="3" fill="#232220" />
+          <text x="${midX.toFixed(1)}" y="${(midY + 2).toFixed(1)}" text-anchor="middle" font-size="9.2" fill="#FFFFFF" font-weight="600">${proxLabel}</text>
+        `;
+      } else {
+        const pA = peopleNodes[0];
+        const x1 = pA.x - bubbleR;
+        const x2 = pA.x + bubbleR;
+        const yLine = pA.y - bubbleR - 10;
+        c2cDimHtml = `
+          <line x1="${x1.toFixed(1)}" y1="${pA.y.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${(yLine - 3).toFixed(1)}" stroke="#232220" stroke-width="0.8" stroke-dasharray="2 2" />
+          <line x1="${x2.toFixed(1)}" y1="${pA.y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${(yLine - 3).toFixed(1)}" stroke="#232220" stroke-width="0.8" stroke-dasharray="2 2" />
+          <line x1="${x1.toFixed(1)}" y1="${yLine.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${yLine.toFixed(1)}" stroke="#232220" stroke-width="1.25" marker-start="url(#arch-tick)" marker-end="url(#arch-tick)" />
+          <rect x="${(pA.x - 28).toFixed(1)}" y="${(yLine - 15).toFixed(1)}" width="56" height="14" rx="3" fill="#232220" />
+          <text x="${pA.x.toFixed(1)}" y="${(yLine - 5).toFixed(1)}" text-anchor="middle" font-size="9.2" fill="#FFFFFF" font-weight="600">${proxLabel}</text>
+        `;
+      }
+
+      dimLayer.innerHTML = `
+        ${c2cDimHtml}
+
+        <line x1="${coreX}" y1="${coreY + coreH + 2}" x2="${coreX}" y2="${dimYBottom + 5}" stroke="#232220" stroke-width="0.8" />
+        <line x1="${coreX + coreW}" y1="${coreY + coreH + 2}" x2="${coreX + coreW}" y2="${dimYBottom + 5}" stroke="#232220" stroke-width="0.8" />
+        <line x1="${coreX}" y1="${dimYBottom}" x2="${coreX + coreW}" y2="${dimYBottom}" stroke="#232220" stroke-width="1.2" marker-start="url(#arch-tick)" marker-end="url(#arch-tick)" />
+        <rect x="${cx - 48}" y="${dimYBottom - 7}" width="96" height="14" rx="3" fill="#FFFFFF" stroke="#E6E3DC" stroke-width="0.8" />
+        <text x="${cx}" y="${dimYBottom + 3}" text-anchor="middle" font-size="9.5" fill="#232220" font-weight="600">${widthLabel}</text>
+
+        <line x1="${supX + supW}" y1="${coreY + 38}" x2="${supX + supW + 24}" y2="${coreY + 38}" stroke="#232220" stroke-width="1.2" marker-start="url(#arch-tick)" marker-end="url(#arch-tick)" />
+        <rect x="${supX + supW - 14}" y="${coreY + 21}" width="52" height="13" rx="3" fill="#FFFFFF" stroke="#E6E3DC" stroke-width="0.8" />
+        <text x="${supX + supW + 12}" y="${coreY + 30.5}" text-anchor="middle" font-size="9" fill="#2F483B" font-weight="600">${circDimLabel}</text>
+      `;
+    }
+
+    function renderTopViewPerson(x, y, angleDeg, color, scale, showReachArc) {
+      const rx = x.toFixed(1);
+      const ry = y.toFixed(1);
+      const reachArc = showReachArc
+        ? `<path d="M -16 -4 A 17 17 0 0 1 16 -4" fill="none" stroke="${color}" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.65" />`
+        : '';
+      return `
+        <g transform="translate(${rx}, ${ry}) rotate(${angleDeg}) scale(${scale})">
+          ${reachArc}
+          <path d="M -10 3 C -10 -4.5, 10 -4.5, 10 3" fill="none" stroke="${color}" stroke-width="3.6" stroke-linecap="round" />
+          <circle cx="0" cy="-1" r="4.3" fill="${color}" stroke="#FFFFFF" stroke-width="1.2" />
+          <polygon points="-2.2,-5.2 2.2,-5.2 0,-8.5" fill="#232220" />
+        </g>
+      `;
+    }
+
+    function updateSpecifications(s) {
+      const isTh = s.isTh;
+      const activeActs = ACT_LABELS
+        .filter((_, idx) => state.activities[idx])
+        .map(a => (isTh ? a.th : a.en).replace(/^\d+\.\s*/, ''))
+        .join(', ');
+
+      // Category 1: Layout & Area Proportions (sq.m. & per-person ratio)
+      const cat1 = isTh ? [
+        `รองรับผู้ใช้งานจำนวน <strong>${s.n} คน</strong> พื้นที่ใช้สอยรวมประมาณ <strong>${s.totalAreaSqm} ตร.ม.</strong> (พื้นที่กิจกรรมหลัก ${s.coreAreaSqm} ตร.ม. และพื้นที่สนับสนุน ${s.supportAreaSqm} ตร.ม.)`,
+        `อัตราส่วนพื้นที่กิจกรรมหลักเฉลี่ย <strong>${s.areaPerPerson.toFixed(2)} ตร.ม./คน</strong> พร้อมจัดสรรพื้นที่สนับสนุนและจัดเก็บ <strong>${s.supportPct}%</strong>`,
+        `เว้นระยะกันชนรอบกลุ่มกิจกรรมหลัก (${activeActs || 'กิจกรรมทั่วไป'}) ไม่น้อยกว่า <strong>${s.bufferM} ม.</strong>`
+      ] : [
+        `Accommodate <strong>${s.n} users</strong> with a total floor area of <strong>${s.totalAreaSqm} sq.m.</strong> (core zone ${s.coreAreaSqm} sq.m. + support zone ${s.supportAreaSqm} sq.m.).`,
+        `Maintain an average core area ratio of <strong>${s.areaPerPerson.toFixed(2)} sq.m./user</strong> with <strong>${s.supportPct}%</strong> support/storage allocation.`,
+        `Maintain a minimum <strong>${s.bufferM} m</strong> perimeter buffer around active zones (${activeActs || 'general activities'}).`
+      ];
+
+      // Category 2: Anthropometric Dimensions & Furniture
+      const seatDescTh = s.seatingMode === 'sociopetal'
+        ? 'จัดวางชุดที่นั่งแบบหันเข้าหากัน (Sociopetal) ทำมุม 90–120 องศา เพื่อส่งเสริมการสนทนาและการทำงานร่วมกัน'
+        : s.seatingMode === 'unidirectional'
+        ? 'จัดวางที่นั่งหันหน้าไปในทิศทางเดียวกัน (Unidirectional) เพื่อรองรับการบรรยาย สาธิต และรับชมจุดสนใจหลัก'
+        : 'จัดวางที่นั่งแบบแยกมุมมอง (Sociofugal) เพื่อรักษาความเป็นส่วนตัวและลดการสบตาโดยไม่ตั้งใจ';
+      const seatDescEn = s.seatingMode === 'sociopetal'
+        ? 'Arrange seating in sociopetal inward-facing clusters (90–120°) to foster dialogue and collaboration.'
+        : s.seatingMode === 'unidirectional'
+        ? 'Align seating in unidirectional rows toward the primary focal/presentation wall.'
+        : 'Configure sociofugal outward/staggered seating orientations to preserve individual privacy and focus.';
+
+      const cat2 = isTh ? [
+        `กำหนดระยะห่างระหว่างบุคคลอ้างอิงที่ <strong>${s.proxCm} ซม. (${s.proxM} ม.)</strong> และความกว้างทางสัญจรหลักไม่น้อยกว่า <strong>${s.circCm} ซม. (${s.circM} ม.)</strong>`,
+        `จัดเตรียมเครื่องเรือนจำนวน <strong>${s.furnitureSets} ชุด</strong> (ความสูงพื้นโต๊ะมาตรฐาน 73–75 ซม. ช่องสอดเข่าสูงไม่น้อยกว่า 68 ซม.) และฉากกั้นระดับสายตาสูง <strong>${s.partitionCm} ซม.</strong>`,
+        seatDescTh
+      ] : [
+        `Set interpersonal distance at <strong>${s.proxCm} cm (${s.proxM} m)</strong> and primary circulation corridors at least <strong>${s.circCm} cm (${s.circM} m)</strong> wide.`,
+        `Provide <strong>${s.furnitureSets} furniture sets</strong> (73–75 cm standard desk height, min. 68 cm knee clearance) with visual screens at <strong>${s.partitionCm} cm</strong>.`,
+        seatDescEn
+      ];
+
+      // Category 3: Environmental Comfort, Lighting, Acoustics & Materiality
+      const nrcTextTh = s.conflictMode === 'high' ? 'ค่าดูดซับเสียง (NRC) ≥ 0.75 พร้อมผนังกันเสียงสูงจรดฝ้า'
+        : s.conflictMode === 'medium' ? 'ค่าดูดซับเสียง (NRC) 0.60 – 0.70 พร้อมแผงซับเสียงแขวนฝ้า'
+        : 'ค่าดูดซับเสียง (NRC) 0.50 – 0.60';
+      const nrcTextEn = s.conflictMode === 'high' ? 'NRC ≥ 0.75 with full-height acoustic partitions'
+        : s.conflictMode === 'medium' ? 'NRC 0.60 – 0.70 with suspended acoustic baffles'
+        : 'NRC 0.50 – 0.60';
+
+      const cat3 = isTh ? [
+        `ควบคุมความสว่างบนระนาบใช้งานให้อยู่ในช่วง <strong>400 – 550 ลักซ์</strong> ร่วมกับแผงกันแสงจ้าและแสงธรรมชาติทางอ้อม`,
+        `ติดตั้งวัสดุซับเสียงที่มี<strong>${nrcTextTh}</strong> เพื่อลดเสียงก้องและเสียงรบกวนระหว่างกิจกรรม`,
+        'บูรณาการองค์ประกอบธรรมชาติ (Biophilic Design) เช่น มุมมองสวน พื้นที่สีเขียวภายใน และวัสดุผิวสัมผัสธรรมชาติที่ไม่สะท้อนแสงจ้า'
+      ] : [
+        `Maintain task-plane illumination within <strong>400 – 550 lux</strong> paired with exterior glare shading and indirect daylight.`,
+        `Install acoustic ceiling and wall finishes rated at <strong>${nrcTextEn}</strong> to suppress reverberation.`,
+        'Integrate biophilic elements—indoor greenery, garden sightlines, and matte natural tactile materials.'
+      ];
+
+      // Category 4: Building-Typology Specific Requirements
+      const cat4 = isTh ? [
+        `<strong>ประเภทอาคาร:</strong> ${s.occ.thTypo} (${s.occ.thTitle})`,
+        s.occ.thSpec,
+        s.enclosurePct >= 65
+          ? 'เน้นการสร้างมุมสงบและผนังปิดล้อมด้านหลัง (Refuge) เพื่อลดสิ่งเร้าภายนอกและเพิ่มความรู้สึกปลอดภัย'
+          : 'เน้นความโปร่งโล่งและการมองเห็นข้ามโซน (Prospect) เพื่อช่วยให้ผู้ใช้งานรับรู้ทิศทางและเชื่อมต่อถึงกันได้ง่าย'
+      ] : [
+        `<strong>Building Typology:</strong> ${s.occ.enTypo} (${s.occ.enTitle})`,
+        s.occ.enSpec,
+        s.enclosurePct >= 65
+          ? 'Emphasize sheltered backing walls and enclosed refuges to minimize external distraction.'
+          : 'Emphasize open visual prospect across zones to support intuitive wayfinding and social awareness.'
+      ];
+
+      document.getElementById('list-spec-1').innerHTML = cat1.map(i => `<li>${i}</li>`).join('');
+      document.getElementById('list-spec-2').innerHTML = cat2.map(i => `<li>${i}</li>`).join('');
+      document.getElementById('list-spec-3').innerHTML = cat3.map(i => `<li>${i}</li>`).join('');
+      document.getElementById('list-spec-4').innerHTML = cat4.map(i => `<li>${i}</li>`).join('');
+
+      // Render All 14 International Textbooks & Theories
+      document.getElementById('theory-cards').innerHTML = INTERNATIONAL_THEORIES.map(th => `
+        <div class="p-3 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6]/80">
+          <div class="text-xs font-bold text-[#9E4B32]">${th.author}</div>
+          <div class="text-[11px] font-semibold text-[#232220] italic mt-0.5">${th.work}</div>
+          <p class="text-[11px] text-[#625F59] mt-1 leading-relaxed">${isTh ? th.th : th.en}</p>
+        </div>
+      `).join('');
+    }
+
+    // Boot Immediately on DOM Load
+    window.addEventListener('DOMContentLoaded', () => {
+      applyPreset('youth');
+    });
+  </script>
+</body>
+  </html>
